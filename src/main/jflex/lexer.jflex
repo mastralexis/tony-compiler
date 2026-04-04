@@ -27,18 +27,69 @@ import java_cup.runtime.Symbol;
     }
 %}
 
+// macros
 delim =      [ \t\n]
-ws    =      {delim}
+ws    =      {delim}+
 l     =      [A-Za-z]
 d     =      [0-9]
 %%
 
-"+"             { return createSymbol(Symbols.T_plus); }
+// symbolic operators
+"+"             { return createSymbol(Symbols.T_plus);  }
+"-"             { return createSymbol(Symbols.T_minus); }
 "*"             { return createSymbol(Symbols.T_times); }
-"("             { return createSymbol(Symbols.T_lpar); }
-")"             { return createSymbol(Symbols.T_rpar); }
+"/"             { return createSymbol(Symbols.T_div);   }
+"#"             { return createSymbol(Symbols.T_pound); }
+"="             { return createSymbol(Symbols.T_eq);    }
+"<>"            { return createSymbol(Symbols.T_neq);   }
+"<"             { return createSymbol(Symbols.T_lt);    }
+">"             { return createSymbol(Symbols.T_gt);    }
+"<="            { return createSymbol(Symbols.T_le);    }
+">="            { return createSymbol(Symbols.T_ge);    }
+
+// seperators
+"("             { return createSymbol(Symbols.T_lpar);  }
+")"             { return createSymbol(Symbols.T_rpar);  }
+"["             { return createSymbol(Symbols.T_lbrac); }
+"]"             { return createSymbol(Symbols.T_rbrac); }
+","             { return createSymbol(Symbols.T_comma); }
+";"             { return createSymbol(Symbols.T_semi);  }
+":"             { return createSymbol(Symbols.T_colon); }
+":="            { return createSymbol(Symbols.T_assign);}
+
+// keywords
+"and"           { return createSymbol(Symbols.T_and);   }
+"bool"          { return createSymbol(Symbols.T_bool);  }
+"char"          { return createSymbol(Symbols.T_char);  }
+"decl"          { return createSymbol(Symbols.T_decl);  }
+"def"           { return createSymbol(Symbols.T_def);   }
+"else"          { return createSymbol(Symbols.T_else);  }
+"elseif"        { return createSymbol(Symbols.T_elseif);}
+"end"           { return createSymbol(Symbols.T_end);   }
+"exit"          { return createSymbol(Symbols.T_exit);  }
+"false"         { return createSymbol(Symbols.T_false); }
+"for"           { return createSymbol(Symbols.T_for);   }
+"head"          { return createSymbol(Symbols.T_head);  }
+"if"            { return createSymbol(Symbols.T_if);    }
+"int"           { return createSymbol(Symbols.T_int);   }
+"list"          { return createSymbol(Symbols.T_list);  }
+"mod"           { return createSymbol(Symbols.T_mod);   }
+"new"           { return createSymbol(Symbols.T_new);   }
+"nil"           { return createSymbol(Symbols.T_nil);   }
+"nil?"          { return createSymbol(Symbols.T_nilq);  }
+"not"           { return createSymbol(Symbols.T_not);   }
+"or"            { return createSymbol(Symbols.T_or);    }
+"ref"           { return createSymbol(Symbols.T_ref);   }
+"return"        { return createSymbol(Symbols.T_return);}
+"skip"          { return createSymbol(Symbols.T_skip);  }
+"tail"          { return createSymbol(Symbols.T_tail);  }
+"true"          { return createSymbol(Symbols.T_true);  }
+
 
 {d}+            { return createSymbol(Symbols.T_num, Integer.valueOf(yytext())); }
 
+// white space
 {ws}            {}
-\'.*\n          {}
+
+// multi line comment
+"<*" ~"*>"      {}
