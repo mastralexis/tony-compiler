@@ -64,7 +64,7 @@ d     =      [0-9]
 "decl"          { return createSymbol(Symbols.T_decl);  }
 "def"           { return createSymbol(Symbols.T_def);   }
 "else"          { return createSymbol(Symbols.T_else);  }
-"elseif"        { return createSymbol(Symbols.T_elseif);}
+"elsif"         { return createSymbol(Symbols.T_elsif); }
 "end"           { return createSymbol(Symbols.T_end);   }
 "exit"          { return createSymbol(Symbols.T_exit);  }
 "false"         { return createSymbol(Symbols.T_false); }
