@@ -10,6 +10,7 @@ import java_cup.runtime.Symbol;
 %line
 %column
 %cup
+%state COMMENT
 
 %eofval{
     return createSymbol(Symbols.EOF);
@@ -25,6 +26,8 @@ import java_cup.runtime.Symbol;
     private Symbol createSymbol(int type, Object value) {
         return new Symbol(type, yyline+1, yycolumn+1, value);
     }
+
+    int c = 0; // comment counter
 %}
 
 // macros
@@ -32,6 +35,8 @@ delim =      [ \t\n]
 ws    =      {delim}+
 l     =      [A-Za-z]
 d     =      [0-9]
+id    =      {l} ({l} | {d} | "_" | "?")*       // start with a leter and contain 0 or more letters or digits or underscores or the "?"
+escSq =      \\[ntr0\\\'\"] | \\x[0-9a-fA-F]{2} // start with a backslash followed by one of the following (n, t, r, 0, \, ', ") OR \x followed by 2 hex digits
 %%
 
 // symbolic operators
@@ -87,9 +92,24 @@ d     =      [0-9]
 
 
 {d}+            { return createSymbol(Symbols.T_num, Integer.valueOf(yytext())); }
+{id}            { return createSymbol(Symbols.T_id, yytext());}
 
 // white space
 {ws}            {}
+// single line comment
+"%".*           {}
 
-// multi line comment
-"<*" ~"*>"      {}
+<YYINITIAL> "<*" { yybegin(COMMENT); c = 1; }
+<COMMENT> "<*"   { c++; }
+<COMMENT> "*>"   {
+                    c--;
+                    if (c == 0) {
+                        yybegin(YYINITIAL);
+                    }
+                 }
+<COMMENT> [^]    {}
+
+\'([^\'\\]|{escSq})\'  { return createSymbol(Symbols.T_char_const, yytext()); }
+\"([^\"\n\\]|{escSq})*\" { return createSymbol(Symbols.T_string_const, yytext()); }
+
+[^]   { System.err.println("Illegal character: " + yytext() + " at line " + (yyline+1));}
