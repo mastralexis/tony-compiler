@@ -6,6 +6,7 @@ import java_cup.runtime.Symbol;
 %%
 
 %class Lexer
+%public
 %unicode
 %line
 %column
