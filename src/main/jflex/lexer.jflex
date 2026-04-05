@@ -11,7 +11,7 @@ import java_cup.runtime.Symbol;
 %line
 %column
 %cup
-%state COMMENT
+%xstate COMMENT
 
 %eofval{
     return createSymbol(Symbols.EOF);
