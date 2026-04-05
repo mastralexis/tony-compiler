@@ -29,10 +29,11 @@ To compile and generate the JAR file run:
 mvn clean package
 ```
 
-## Execution
-To execute run the following:
+## Execution 
+### Lexical Analysis
+To test the lexer:
 ```bash
-java -jar target/compiler-0.0.2.jar <path_to_tony_file>
+java -jar target/compiler-0.0.2.jar -printTokens <path_to_tony_file>
 ```
 
 

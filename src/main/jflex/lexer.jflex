@@ -113,4 +113,7 @@ escSq =      \\[ntr0\\\'\"] | \\x[0-9a-fA-F]{2} // start with a backslash follow
 \'([^\'\\]|{escSq})\'  { return createSymbol(Symbols.T_char_const, yytext()); }
 \"([^\"\n\\]|{escSq})*\" { return createSymbol(Symbols.T_string_const, yytext()); }
 
-[^]   { System.err.println("Illegal character: " + yytext() + " at line " + (yyline+1));}
+[^]   {
+        System.err.println("Illegal character: " + yytext() + " at line " + (yyline+1));
+        System.exit(1);
+      }
