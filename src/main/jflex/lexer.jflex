@@ -32,7 +32,7 @@ import java_cup.runtime.Symbol;
 %}
 
 // macros
-delim =      [ \t\n]
+delim =      [ \t\n\r]
 ws    =      {delim}+
 l     =      [A-Za-z]
 d     =      [0-9]
