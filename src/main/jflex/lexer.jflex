@@ -92,7 +92,14 @@ escSq =      \\[ntr0\\\'\"]|\\x[0-9a-fA-F]{2} // start with a backslash followed
 "true"          { return createSymbol(Symbols.T_true);  }
 
 
-{d}+            { return createSymbol(Symbols.T_num, Integer.valueOf(yytext())); }
+{d}+            {
+                    try { return createSymbol(Symbols.T_num, Integer.valueOf(yytext())); } 
+                    catch (NumberFormatException e) {
+                            System.err.println("Error: Integer out of bounds " + (yyline+1) + ": " + yytext());
+                            System.exit(1);
+                    }
+                }
+
 {id}            { return createSymbol(Symbols.T_id, yytext());}
 
 // white space
