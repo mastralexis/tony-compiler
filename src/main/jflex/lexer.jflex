@@ -36,8 +36,8 @@ delim =      [ \t\n\r]
 ws    =      {delim}+
 l     =      [A-Za-z]
 d     =      [0-9]
-id    =      {l}({l}|{d}|"_"|"?")*       // start with a leter and contain 0 or more letters or digits or underscores or the "?"
-escSq =      \\[ntr0\\\'\"]|\\x[0-9a-fA-F]{2} // start with a backslash followed by one of the following (n, t, r, 0, \, ', ") OR \x followed by 2 hex digits
+id    =      {l}({l}|{d}|"_"|"?")*              // start with a leter and contain 0 or more letters or digits or underscores or the "?"
+escSq =      \\[ntr0\\\'\"]|\\x[0-9a-fA-F]{2}   // start with a backslash followed by one of the following (n, t, r, 0, \, ', ") OR \x followed by 2 hex digits
 %%
 
 // symbolic operators
@@ -95,7 +95,7 @@ escSq =      \\[ntr0\\\'\"]|\\x[0-9a-fA-F]{2} // start with a backslash followed
 {d}+            {
                     try { return createSymbol(Symbols.T_num, Integer.valueOf(yytext())); } 
                     catch (NumberFormatException e) {
-                            System.err.println("Error: Integer out of bounds " + (yyline+1) + ": " + yytext());
+                            System.err.println("Error: Integer out of bounds at line " + (yyline+1) + ": " + yytext());
                             System.exit(1);
                     }
                 }
