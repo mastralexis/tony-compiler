@@ -1,7 +1,9 @@
 package gr.hua.dit.compiler;
 
-import java_cup.runtime.*
-import gr.hua.dit.compiler.ast.*
+import java_cup.runtime.*;
+import gr.hua.dit.compiler.ast.*;
+import java.util.List;
+import java.util.ArrayList;
 
 /* Inject the lexer into the parser */
 parser code {:
@@ -30,18 +32,21 @@ precedence right T_pound;
 precedence left T_plus, T_minus;
 precedence left T_times, T_div, T_mod;
 
-non terminal expr, factor, term;
+non terminal Program program;
+non terminal FuncDef func_def;
+non terminal Header header;
+non terminal Formal formal;
+non terminal Type type;
+non terminal FuncDecl func_decl;
+non terminal VarDef var_def;
+non terminal Stmt stmt;
+non terminal Simple simple;
+non terminal SimpleList simple_list;
+non terminal Call call;
+non terminal Atom atom;
+non terminal Expr expr;
+non terminal List<Stmt> stmt_list;
 
 /* Grammar */
 start with program;
 
-expr ::= expr T_plus factor
-       | factor
-       ;
-
-factor ::= factor T_times term
-       |   term
-       ;
-term  ::= T_num
-        | T_lpar expr T_rpar
-        ;
