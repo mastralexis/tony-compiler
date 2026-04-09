@@ -1,3 +1,3 @@
 package gr.hua.dit.compiler.ast;
 
-public class Type { }
+public class Type extends ASTNode { }

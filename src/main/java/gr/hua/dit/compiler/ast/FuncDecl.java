@@ -1,3 +1,3 @@
 package gr.hua.dit.compiler.ast;
 
-public class FuncDecl { }
+public class FuncDecl extends ASTNode { }
