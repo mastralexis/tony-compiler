@@ -1,5 +1,18 @@
-import java_cup.runtime.Symbol;
+package gr.hua.dit.compiler;
 
+import java_cup.runtime.*
+import gr.hua.dit.compiler.ast.*
+
+/* Inject the lexer into the parser */
+parser code {:
+    Lexer lexer;
+    public parser(Lexer lexer) {
+            super(lexer);
+            this.lexer = lexer;
+    }
+:}
+
+/* Tokens */
 terminal T_plus, T_minus, T_times, T_div, T_pound, T_eq, T_neq, T_lt, T_gt, T_le, T_ge;
 terminal T_lpar, T_rpar, T_lbrac, T_rbrac, T_comma, T_semi, T_colon, T_assign;
 
@@ -19,7 +32,8 @@ precedence left T_times, T_div, T_mod;
 
 non terminal expr, factor, term;
 
-start with expr;
+/* Grammar */
+start with program;
 
 expr ::= expr T_plus factor
        | factor
