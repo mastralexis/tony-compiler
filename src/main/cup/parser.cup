@@ -46,7 +46,65 @@ non terminal Call call;
 non terminal Atom atom;
 non terminal Expr expr;
 non terminal List<Stmt> stmt_list;
+non terminal List<Expr> expr_list;
 
 /* Grammar */
 start with program;
 
+simple ::= T_skip                       {: RESULT = new SkipStmt();                 :}
+         | atom:a T_assign expr:e       {: RESULT = new AssignStmt(a, e);           :}
+         | call:c                       {: RESULT = new CallStmt(c);                :} 
+         ;
+
+stmt ::= simple:s                       {: RESULT = s;                              :}
+       | T_exit                         {: RESULT = new ExitStmt();                 :}
+       | T_return expr:e                {: RESULT = new ReturnStmt(e);              :}
+       ;
+
+atom ::= T_id:i                         {: RESULT = new IdExpr(i);                  :}
+       | T_string_const:s               {: RESULT = new StringConstExpr(s);         :}
+       | atom:a T_lbrac expr:e T_rbrac  {: RESULT = new ArrayAccessExpr(a, e);      :}
+       | call:c                         {: RESULT = c;                              :}
+       ;
+
+expr ::= atom:a                               {: RESULT = a;                        :}
+       | T_num:n                              {: RESULT = new IntConstExpr(n);      :}
+       | T_char_const:c                       {: RESULT = new CharConstExpr(c);     :}
+       | T_lpar expr:e T_rpar                 {: RESULT = e;                        :}
+       | T_plus expr:e                        {: RESULT = new UnaryPlusNode(e);     :}
+       | T_minus expr:e                       {: RESULT = new UnaryMinusNode(e);    :}
+       | T_not expr:e                         {: RESULT = new NotNode(e);           :}
+       | expr:e1 T_plus expr:e2               {: RESULT = new AddNode(e1, e2);      :}
+       | expr:e1 T_minus expr:e2              {: RESULT = new SubNode(e1, e2);      :}
+       | expr:e1 T_times expr:e2              {: RESULT = new MultNode(e1, e2);     :}
+       | expr:e1 T_div expr:e2                {: RESULT = new DivNode(e1, e2);      :}
+       | expr:e1 T_mod expr:e2                {: RESULT = new ModNode(e1, e2);      :}
+       | expr:e1 T_eq expr:e2                 {: RESULT = new EqNode(e1, e2);       :}
+       | expr:e1 T_neq expr:e2                {: RESULT = new NeqNode(e1, e2);      :}
+       | expr:e1 T_lt expr:e2                 {: RESULT = new LtNode(e1, e2);       :}
+       | expr:e1 T_gt expr:e2                 {: RESULT = new GtNode(e1, e2);       :}
+       | expr:e1 T_le expr:e2                 {: RESULT = new LeNode(e1, e2);       :}
+       | expr:e1 T_ge expr:e2                 {: RESULT = new GeNode(e1, e2);       :}
+       | expr:e1 T_and expr:e2                {: RESULT = new AndNode(e1, e2);      :}
+       | expr:e1 T_or expr:e2                 {: RESULT = new OrNode(e1, e2);       :}
+       | expr:e1 T_pound expr:e2              {: RESULT = new ConsExpr(e1, e2);     :}
+       | T_true                               {: RESULT = new BoolConstExpr(true);  :}
+       | T_false                              {: RESULT = new BoolConstExpr(false); :}
+       | T_new type:t T_lbrac expr:e T_rbrac  {: RESULT = new NewExpr(t, e);        :}
+       | T_nil                                {: RESULT = new NilExpr();            :}
+       | T_nilq T_lpar expr:e T_rpar          {: RESULT = new NilqNode(e);          :}
+       | T_head T_lpar expr:e T_rpar          {: RESULT = new HeadExpr(e);          :}
+       | T_tail T_lpar expr:e T_rpar          {: RESULT = new TailNode(e);          :}
+       ;
+
+stmt_list ::= stmt:s                          {: List<Stmt> l = new ArrayList<>(); l.add(s); RESULT = l; :}
+           |  stmt_list:l stmt:s              {: l.add(s); RESULT = l; :}
+           ; 
+
+expr_list ::= expr:e                          {: List<Expr> l = new ArrayList<>(); l.add(e); RESULT = l; :}
+            | expr_list:l T_comma expr:e      {: l.add(e); RESULT = l; :}
+            ;
+
+call ::= T_id:i T_lpar expr_list:args T_rpar  {: RESULT = new CallExpr(i, args); :}
+       | T_id:i T_lpar T_rpar                 {: RESULT = new CallExpr(i, new ArrayList<Expr>()); :}
+       ;
