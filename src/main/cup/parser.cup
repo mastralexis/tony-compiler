@@ -8,7 +8,7 @@ import java.util.ArrayList;
 /* Inject the lexer into the parser */
 parser code {:
     Lexer lexer;
-    public parser(Lexer lexer) {
+    public Parser(Lexer lexer) {
             super(lexer);
             this.lexer = lexer;
     }
@@ -25,13 +25,6 @@ terminal T_nilq, T_not, T_or, T_ref, T_return, T_skip, T_tail, T_true;
 terminal Integer T_num;
 terminal String  T_id, T_char_const, T_string_const;
 
-precedence left T_or;
-precedence left T_and;
-precedence nonassoc T_eq, T_neq, T_lt, T_gt, T_le, T_ge;
-precedence right T_pound;
-precedence left T_plus, T_minus;
-precedence left T_times, T_div, T_mod;
-
 non terminal Program program;
 non terminal FuncDef func_def;
 non terminal Header header;
@@ -40,17 +33,54 @@ non terminal Type type;
 non terminal FuncDecl func_decl;
 non terminal VarDef var_def;
 non terminal Stmt stmt;
-non terminal Simple simple;
-non terminal SimpleList simple_list;
-non terminal Call call;
-non terminal Atom atom;
+non terminal Stmt simple;
+non terminal List<Stmt> simple_l;
+non terminal CallExpr call;
+non terminal Expr atom;
 non terminal Expr expr;
-non terminal List<Stmt> stmt_list;
-non terminal List<Expr> expr_list;
-non terminal Object elsif_tail;
+non terminal List<Stmt> stmt_l;
+non terminal List<Expr> expr_l;
+non terminal Object elsif_t;
+non terminal List<String> id_l;
+non terminal List<Formal> formal_l;
+non terminal List<ASTNode> def_l;
+non terminal ASTNode def_i;
+
+precedence left T_or;
+precedence left T_and;
+precedence nonassoc T_eq, T_neq, T_lt, T_gt, T_le, T_ge;
+precedence right T_pound;
+precedence left T_plus, T_minus;
+precedence left T_times, T_div, T_mod;
 
 /* Grammar */
 start with program;
+
+/* Top Level Program Structure */
+program ::= func_def:f                           {: RESULT = new Program(f);           :}
+          ;
+
+func_def ::= T_def header:h T_colon def_l:defs stmt_l:stmts T_end
+                                                 {: RESULT = new FuncDef(h, defs, stmts);:} 
+           ;
+
+func_decl ::= T_decl header:h                    {: RESULT = new FuncDecl(h);          :} 
+            ;
+
+header ::= type:t T_id:i T_lpar formal_l:f T_rpar{: RESULT = new Header(t, i, f); :}
+         | type:t T_id:i T_lpar T_rpar           {: RESULT = new Header(t, i, new ArrayList<Formal>()); :}
+         | T_id:i T_lpar formal_l:f T_rpar       {: RESULT = new Header(null, i, f); :}
+         | T_id:i T_lpar T_rpar                  {: RESULT = new Header(null, i, new ArrayList<Formal>()); :}
+         ;
+
+formal ::= T_ref type:t id_l:ids                 {: RESULT = new Formal(true, t, ids); :}
+         | type:t id_l:ids                       {: RESULT = new Formal(false, t, ids); :}
+         ;
+
+var_def ::= type:t id_l:ids                      {: RESULT = new VarDef(t, ids); :} 
+          ;
+
+
 
 simple ::= T_skip                               {: RESULT = new SkipStmt();           :}
          | atom:a T_assign expr:e               {: RESULT = new AssignStmt(a, e);     :}
@@ -60,15 +90,15 @@ simple ::= T_skip                               {: RESULT = new SkipStmt();     
 stmt ::= simple:s                               {: RESULT = s;                        :}
        | T_exit                                 {: RESULT = new ExitStmt();           :}
        | T_return expr:e                        {: RESULT = new ReturnStmt(e);        :}
-       | T_if expr:c T_colon stmt_list:tb elsif_tail:eb T_end       
+       | T_if expr:c T_colon stmt_l:tb elsif_t:eb T_end 
                                                 {: RESULT = new IfStmt(c, tb, eb);    :}
-       | T_for simple_list:init T_semi expr:cond T_semi simple_list:step T_colon stmt_list:body T_end
+       | T_for simple_l:init T_semi expr:cond T_semi simple_l:step T_colon stmt_l:body T_end
                                                 {: RESULT = new ForStmt(init, cond, step, body); :}
        ;
 
-elsif_tail ::= T_elsif expr:c T_colon stmt_list:tb elsif_tail:eb
+elsif_t ::= T_elsif expr:c T_colon stmt_l:tb elsif_t:eb
                                                 {: RESULT = new IfStmt(c, tb, eb); :}
-             | T_else T_colon stmt_list:eb      {: RESULT = eb; :}
+             | T_else T_colon stmt_l:eb         {: RESULT = eb; :}
              |                                  {: RESULT = null; :}
              ;
 
@@ -108,27 +138,43 @@ expr ::= atom:a                                 {: RESULT = a;                  
        | T_tail T_lpar expr:e T_rpar            {: RESULT = new TailNode(e);          :}
        ;
 
-call ::= T_id:i T_lpar expr_list:args T_rpar    {: RESULT = new CallExpr(i, args); :}
+call ::= T_id:i T_lpar expr_l:args T_rpar       {: RESULT = new CallExpr(i, args); :}
        | T_id:i T_lpar T_rpar                   {: RESULT = new CallExpr(i, new ArrayList<Expr>()); :}
        ;
 
-type ::= T_int                                  {: RESULT = new IntType();                          :}
-       | T_bool                                 {: RESULT = new BoolType();                         :}
-       | T_char                                 {: RESULT = new CharType();                         :}
-       | type:t T_lbrac T_rbrac                 {: RESULT = new ArrayType(t);                       :}
-       | T_list T_lbrac type:t T_rbrac          {: RESULT = new ListType(t);                        :}
+type ::= T_int                                  {: RESULT = new IntType();            :}
+       | T_bool                                 {: RESULT = new BoolType();           :}
+       | T_char                                 {: RESULT = new CharType();           :}
+       | type:t T_lbrac T_rbrac                 {: RESULT = new ArrayType(t);         :}
+       | T_list T_lbrac type:t T_rbrac          {: RESULT = new ListType(t);          :}
        ;
 
 /* Left Recursive Lists */
-stmt_list ::= stmt:s                            {: List<Stmt> l = new ArrayList<>(); l.add(s); RESULT = l; :}
-           |  stmt_list:l stmt:s                {: l.add(s); RESULT = l; :}
+stmt_l ::= stmt:s                               {: List<Stmt> l = new ArrayList<>(); l.add(s); RESULT = l; :}
+           |  stmt_l:l stmt:s                   {: l.add(s); RESULT = l; :}
            ; 
 
-expr_list ::= expr:e                            {: List<Expr> l = new ArrayList<>(); l.add(e); RESULT = l; :}
-            | expr_list:l T_comma expr:e        {: l.add(e); RESULT = l; :}
+expr_l ::= expr:e                               {: List<Expr> l = new ArrayList<>(); l.add(e); RESULT = l; :}
+            | expr_l:l T_comma expr:e           {: l.add(e); RESULT = l; :}
             ;
 
-simple_list ::= simple:s                        {: List<Stmt> l = new ArrayList<>(); l.add(s); RESULT = l; :}
-             |  simple_list:l T_comma simple:s  {: l.add(s); RESULT = l;                                   :}
+simple_l ::= simple:s                           {: List<Stmt> l = new ArrayList<>(); l.add(s); RESULT = l; :}
+             |  simple_l:l T_comma simple:s     {: l.add(s); RESULT = l;                                   :}
              ;
 
+def_l ::= /* empty */                           {: RESULT = new ArrayList<ASTNode>(); :}
+           | def_l:l def_i:d                    {: l.add(d); RESULT = l; :}
+           ;
+
+def_i ::= func_def:f                            {: RESULT = f; :}
+           | func_decl:d                        {: RESULT = d; :}
+           | var_def:v                          {: RESULT = v; :}
+           ;
+
+formal_l ::= formal:f                            {: List<Formal> l = new ArrayList<>(); l.add(f); RESULT = l; :}
+              | formal_l:l T_semi formal:f       {: l.add(f); RESULT = l; :}
+              ;
+
+id_l ::= T_id:i                                  {: List<String> l = new ArrayList<>(); l.add(i); RESULT = l; :}
+          | id_l:l T_comma T_id:i                {: l.add(i); RESULT = l; :}
+          ;
