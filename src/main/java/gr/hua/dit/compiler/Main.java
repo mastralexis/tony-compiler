@@ -1,6 +1,6 @@
 package gr.hua.dit.compiler;
 
-import gr.hua.dit.compiler.utils.TestLexer;
+import gr.hua.dit.compiler.utils.TokenPrinter;
 
 import java.io.*;
 
@@ -36,7 +36,7 @@ public class Main {
 
             // if printTokens is specified in the arguments print the tokens
             if (printTokens) {
-                TestLexer.printTokens(l);
+                TokenPrinter.printTokens(l);
             } else {
                 System.out.println("Compiling file: " + fileName);
                 System.out.println("Compilation successful (Parser is disabled for Phase 1).");

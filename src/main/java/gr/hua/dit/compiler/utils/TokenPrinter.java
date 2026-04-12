@@ -2,10 +2,9 @@ package gr.hua.dit.compiler.utils;
 
 import gr.hua.dit.compiler.Lexer;
 import gr.hua.dit.compiler.Symbols;
-import java.io.Reader;
 import java_cup.runtime.Symbol;
 
-public class TestLexer {
+public class TokenPrinter {
 
     public static void printTokens(Lexer lexer) throws Exception {
         System.out.println("====== Printing Tokens ======");
