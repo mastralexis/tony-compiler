@@ -47,6 +47,7 @@ non terminal Atom atom;
 non terminal Expr expr;
 non terminal List<Stmt> stmt_list;
 non terminal List<Expr> expr_list;
+non terminal Object elsif_tail;
 
 /* Grammar */
 start with program;
@@ -59,7 +60,17 @@ simple ::= T_skip                               {: RESULT = new SkipStmt();     
 stmt ::= simple:s                               {: RESULT = s;                        :}
        | T_exit                                 {: RESULT = new ExitStmt();           :}
        | T_return expr:e                        {: RESULT = new ReturnStmt(e);        :}
+       | T_if expr:c T_colon stmt_list:tb 
+                      elsif_tail:eb T_end       {: RESULT = new IfStmt(c, tb, eb);    :}
+       | T_for simple_list:init T_semi expr:cond T_semi simple_list:step T_colon stmt_list:body T_end
+                                                {: RESULT = new ForStmt(init, cond, step, body); :}
        ;
+
+elsif_tail ::= T_elsif expr:c T_colon stmt_list:tb elsif_tail:eb
+                                                {: RESULT = new IfStmt(c, tb, eb); :}
+             | T_else T_colon stmt_list:eb      {: RESULT = eb; :}
+             |                                  {: RESULT = null; :}
+             ;
 
 atom ::= T_id:i                                 {: RESULT = new IdExpr(i);            :}
        | T_string_const:s                       {: RESULT = new StringConstExpr(s);   :}
