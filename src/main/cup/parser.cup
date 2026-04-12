@@ -106,6 +106,7 @@ type ::= T_int                                  {: RESULT = new IntType();      
        | T_char                                 {: RESULT = new CharType();                         :}
        | type:t T_lbrac T_rbrac                 {: RESULT = new ArrayType(t);                       :}
        | T_list T_lbrac type:t T_rbrac          {: RESULT = new ListType(t);                        :}
+       ;
 
 /* Left Recursive Lists */
 stmt_list ::= stmt:s                            {: List<Stmt> l = new ArrayList<>(); l.add(s); RESULT = l; :}
