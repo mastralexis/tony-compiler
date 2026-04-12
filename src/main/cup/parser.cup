@@ -46,6 +46,10 @@ non terminal List<Formal> formal_l;
 non terminal List<ASTNode> def_l;
 non terminal ASTNode def_i;
 
+/* 
+ * Rules to resolve shift/reduce conflicts in expressions 
+ * Operators lower in the "code block" will be performed first"
+*/
 precedence left T_or;
 precedence left T_and;
 precedence nonassoc T_eq, T_neq, T_lt, T_gt, T_le, T_ge;
@@ -56,10 +60,11 @@ precedence left T_times, T_div, T_mod;
 /* Grammar */
 start with program;
 
-/* Top Level Program Structure */
+/* A Program starts with a main function definition */
 program ::= func_def:f                           {: RESULT = new Program(f);           :}
           ;
 
+/* Functions consist of a header, optional local definitions and statements */
 func_def ::= T_def header:h T_colon def_l:defs stmt_l:stmts T_end
                                                  {: RESULT = new FuncDef(h, defs, stmts);:} 
            ;
@@ -96,10 +101,15 @@ stmt ::= simple:s                               {: RESULT = s;                  
                                                 {: RESULT = new ForStmt(init, cond, step, body); :}
        ;
 
+/* 
+ * The elsif_t rule uses right recursion for the optional else and 
+ * multiple 'elsif' statements. It treats every elsif as a brand new IfStmt 
+ * nested completely inside the else block of the previous IfStmt.
+ */
 elsif_t ::= T_elsif expr:c T_colon stmt_l:tb elsif_t:eb
                                                 {: RESULT = new IfStmt(c, tb, eb); :}
              | T_else T_colon stmt_l:eb         {: RESULT = eb; :}
-             |                                  {: RESULT = null; :}
+             | /* empty */                      {: RESULT = null; :}
              ;
 
 atom ::= T_id:i                                 {: RESULT = new IdExpr(i);            :}
@@ -108,6 +118,9 @@ atom ::= T_id:i                                 {: RESULT = new IdExpr(i);      
        | call:c                                 {: RESULT = c;                        :}
        ;
 
+/* 
+ * Core expressions of the language
+ */
 expr ::= atom:a                                 {: RESULT = a;                        :}
        | T_num:n                                {: RESULT = new IntConstExpr(n);      :}
        | T_char_const:c                         {: RESULT = new CharConstExpr(c);     :}
@@ -149,7 +162,9 @@ type ::= T_int                                  {: RESULT = new IntType();      
        | T_list T_lbrac type:t T_rbrac          {: RESULT = new ListType(t);          :}
        ;
 
-/* Left Recursive Lists */
+/* Left Recursive Lists*/
+
+/* to handle EBNF + */
 stmt_l ::= stmt:s                               {: List<Stmt> l = new ArrayList<>(); l.add(s); RESULT = l; :}
            |  stmt_l:l stmt:s                   {: l.add(s); RESULT = l; :}
            ; 
@@ -162,6 +177,7 @@ simple_l ::= simple:s                           {: List<Stmt> l = new ArrayList<
              |  simple_l:l T_comma simple:s     {: l.add(s); RESULT = l;                                   :}
              ;
 
+/* to handle EBNF * */
 def_l ::= /* empty */                           {: RESULT = new ArrayList<ASTNode>(); :}
            | def_l:l def_i:d                    {: l.add(d); RESULT = l; :}
            ;
