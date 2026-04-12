@@ -1,3 +1,9 @@
 package gr.hua.dit.compiler.ast;
 
-public class OrNode extends Expr { }
+public class OrNode extends Expr {
+    private Expr e1, e2;
+    public OrNode(Expr e1, Expr e2) {
+        this.e1 = e1;
+        this.e2 = e2;
+    }
+}

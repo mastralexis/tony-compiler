@@ -1,10 +1,13 @@
 package gr.hua.dit.compiler.ast;
 
+import java.util.List;
+
 public class VarDef extends ASTNode {
+    private Type type;
+    private List<String> varNames;
 
-    private String varName;
-
-    public VarDef(String varName) {
-        this.varName = varName;
+    public VarDef(Type type, List<String> varNames) {
+        this.type = type;
+        this.varNames = varNames;
     }
 }

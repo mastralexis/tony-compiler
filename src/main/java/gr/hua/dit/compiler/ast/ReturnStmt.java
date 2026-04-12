@@ -1,3 +1,8 @@
 package gr.hua.dit.compiler.ast;
 
-public class ReturnStmt extends Stmt { }
+public class ReturnStmt extends Stmt {
+    private Expr expr;
+    public ReturnStmt(Expr expr) {
+        this.expr = expr;
+    }
+}

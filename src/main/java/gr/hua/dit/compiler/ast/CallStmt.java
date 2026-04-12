@@ -1,3 +1,8 @@
 package gr.hua.dit.compiler.ast;
 
-public class CallStmt extends Stmt { }
+public class CallStmt extends Stmt {
+    private CallExpr call;
+    public CallStmt(CallExpr call) {
+        this.call = call;
+    }
+}
