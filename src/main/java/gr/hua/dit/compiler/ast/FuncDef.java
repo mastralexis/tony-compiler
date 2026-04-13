@@ -12,4 +12,26 @@ public class FuncDef extends ASTNode {
         this.localDefs = localDefs;
         this.statements = statements;
     }
+
+    @Override
+    public void print(String indent) {
+        System.out.println(indent + "func");
+
+        if (header != null) {
+            header.print(indent + indent);
+        }
+
+        if (localDefs != null && !localDefs.isEmpty()) {
+            for (ASTNode node : localDefs) {
+                if (node != null) node.print(indent + indent);
+            }
+        }
+        if (statements != null && !statements.isEmpty()) {
+            for (Stmt stmt : statements) {
+                if (stmt != null) {
+                    stmt.print(indent);
+                }
+            }
+        }
+    }
 }

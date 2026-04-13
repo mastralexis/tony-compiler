@@ -5,4 +5,9 @@ public class BoolConstExpr extends Expr {
     public BoolConstExpr(boolean value) {
         this.value = value;
     }
+
+    @Override
+    public void print(String indent) {
+        System.out.println(indent + value);
+    }
 }

@@ -12,4 +12,14 @@ public class Formal extends ASTNode {
         this.type = type;
         this.variables = variables;
     }
+
+    @Override
+    public void print(String indent) {
+        String refString = isReference ? "ref(" : "";   // add ref in the string if isReference is true
+        String vars = (variables != null) ? String.join(", ", variables) : "";
+        System.out.println(indent + refString + vars);
+        if (type != null) {
+            type.print(indent);
+        }
+    }
 }

@@ -7,4 +7,8 @@ public class IntConstExpr extends Expr {
         this.value = value;
     }
 
+    @Override
+    public void print(String indent) {
+        System.out.println(indent + value);
+    }
 }

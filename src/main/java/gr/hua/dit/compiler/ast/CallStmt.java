@@ -5,4 +5,10 @@ public class CallStmt extends Stmt {
     public CallStmt(CallExpr call) {
         this.call = call;
     }
+
+    @Override
+    public void print(String indent) {
+        System.out.println(indent + "CallStmt");
+        call.print(indent);
+    }
 }

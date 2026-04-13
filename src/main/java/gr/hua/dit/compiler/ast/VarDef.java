@@ -10,4 +10,15 @@ public class VarDef extends ASTNode {
         this.type = type;
         this.varNames = varNames;
     }
+
+    @Override
+    public void print(String indent) {
+        System.out.print(indent + "var: ");
+        if (varNames != null) {
+            System.out.println(String.join(", ", varNames));
+        } else {
+            System.out.println();
+        }
+        if (type != null) type.print(indent + "  ");
+    }
 }

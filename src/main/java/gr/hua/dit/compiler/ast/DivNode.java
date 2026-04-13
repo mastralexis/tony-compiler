@@ -6,4 +6,11 @@ public class DivNode extends Expr{
         this.e1 = e1;
         this.e2 = e2;
     }
+
+    @Override
+    public void print(String indent) {
+        System.out.println(indent + "(/)");
+        e1.print(indent);
+        e2.print(indent);
+    }
 }

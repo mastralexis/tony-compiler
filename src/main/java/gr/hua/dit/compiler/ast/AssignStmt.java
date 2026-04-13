@@ -10,4 +10,10 @@ public class AssignStmt extends Stmt {
         this.e = e;
     }
 
+    @Override
+    public void print(String indent) {
+        System.out.println(indent + ":=");
+        if (var != null) var.print(indent);
+        if (e != null) e.print(indent);
+    }
 }

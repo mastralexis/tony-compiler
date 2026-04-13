@@ -7,4 +7,11 @@ public class NewExpr extends Expr {
         this.t = t;
         this.e = e;
     }
+
+    @Override
+    public void print(String indent) {
+        System.out.println(indent + "new");
+        if (t != null) t.print(indent);
+        if (e != null) e.print(indent);
+    }
 }

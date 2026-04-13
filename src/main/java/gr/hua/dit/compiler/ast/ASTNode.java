@@ -1,3 +1,5 @@
 package gr.hua.dit.compiler.ast;
 
-public abstract class ASTNode { }
+public abstract class ASTNode {
+    public abstract void print(String indent);
+}

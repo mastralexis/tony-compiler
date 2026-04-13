@@ -6,4 +6,10 @@ public class ArrayType extends Type {
     public ArrayType(Type innerType) {
         this.innerType = innerType;
     }
+
+    @Override
+    public void print(String indent) {
+        System.out.println(indent + "array of");
+        if (innerType != null) innerType.print(indent);
+    }
 }

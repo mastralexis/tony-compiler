@@ -14,4 +14,21 @@ public class ForStmt extends Stmt {
         this.step = step;
         this.body = body;
     }
+
+    @Override
+    public void print(String indent) {
+        if (init != null &&  !init.isEmpty()) {
+            System.out.println(indent + "init");
+            for (Stmt stmt : init) stmt.print(indent);
+        }
+        if (cond != null) cond.print(indent);
+
+        if (step != null && !step.isEmpty()) {
+            for (Stmt stmt : step) stmt.print(indent);
+        }
+
+        if (body != null && !body.isEmpty()) {
+            for (Stmt stmt : body) stmt.print(indent);
+        }
+    }
 }

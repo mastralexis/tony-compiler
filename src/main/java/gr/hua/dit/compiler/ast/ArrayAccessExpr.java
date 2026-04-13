@@ -7,4 +7,11 @@ public class ArrayAccessExpr extends Expr {
         this.array = array;
         this.index = index;
     }
+
+    @Override
+    public void print(String indent) {
+        System.out.println(indent + "[]");
+        if (array != null) array.print(indent);
+        if (index != null) index.print(indent);
+    }
 }
