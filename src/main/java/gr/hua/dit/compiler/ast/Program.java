@@ -10,7 +10,7 @@ public class Program extends ASTNode {
     public void print(String indent) {
         System.out.println(indent + "Program");
         if (mainFunction != null) {
-            mainFunction.print(indent + indent);
+            mainFunction.print(indent + "  ");
         }
     }
 }

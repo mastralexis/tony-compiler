@@ -7,6 +7,6 @@ public class FuncDecl extends ASTNode {
     @Override
     public void print(String indent) {
         System.out.println(indent);
-        if (header != null) header.print(indent);
+        if (header != null) header.print(indent + "  ");
     }
 }

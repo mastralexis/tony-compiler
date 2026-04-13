@@ -17,16 +17,17 @@ public class IfStmt extends Stmt {
     @Override
     public void print(String indent) {
         System.out.println(indent + "if");
-        if (c != null) c.print(indent);
-        if (thenStmt != null && !thenStmt.isEmpty()) thenStmt.forEach(s -> s.print(indent));
+        if (c != null) c.print(indent + "  ");
+        if (thenStmt != null && !thenStmt.isEmpty())
+            for (Stmt stmt : thenStmt) stmt.print(indent + "  ");
         if (elseStmt != null) {
             System.out.println(indent + "else");
             if (elseStmt instanceof ASTNode) {
-                ((ASTNode) elseStmt).print(indent);
+                ((ASTNode) elseStmt).print(indent + "  ");
             }
             else if (elseStmt instanceof List) {
-                for (Object elseStmt : (List<?>) elseStmt) {
-                    ((ASTNode) elseStmt).print(indent + indent);
+                for (Object o: (List<?>) elseStmt) {
+                    ((ASTNode) o).print(indent + "  ");
                 }
             }
         }

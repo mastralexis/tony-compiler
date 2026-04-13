@@ -8,7 +8,6 @@ public class CallStmt extends Stmt {
 
     @Override
     public void print(String indent) {
-        System.out.println(indent + "CallStmt");
         call.print(indent);
     }
 }

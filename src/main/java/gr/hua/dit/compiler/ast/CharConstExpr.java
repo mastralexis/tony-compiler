@@ -6,6 +6,6 @@ public class CharConstExpr extends Expr {
 
     @Override
     public void print(String indent) {
-        System.out.println(indent + '"' + value + '"');
+        System.out.println(indent + "'" + value + "'");
     }
 }

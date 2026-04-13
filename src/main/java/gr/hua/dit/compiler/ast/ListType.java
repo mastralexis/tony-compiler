@@ -10,6 +10,6 @@ public class ListType extends Type {
     @Override
     public void print(String indent) {
         System.out.println(indent + "list of");
-        if (innerType != null) innerType.print(indent);
+        if (innerType != null) innerType.print(indent + "  ");
     }
 }

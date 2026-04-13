@@ -18,18 +18,18 @@ public class FuncDef extends ASTNode {
         System.out.println(indent + "func");
 
         if (header != null) {
-            header.print(indent + indent);
+            header.print(indent + "  ");
         }
 
         if (localDefs != null && !localDefs.isEmpty()) {
             for (ASTNode node : localDefs) {
-                if (node != null) node.print(indent + indent);
+                if (node != null) node.print(indent + "  ");
             }
         }
         if (statements != null && !statements.isEmpty()) {
             for (Stmt stmt : statements) {
                 if (stmt != null) {
-                    stmt.print(indent);
+                    stmt.print(indent + "  ");
                 }
             }
         }

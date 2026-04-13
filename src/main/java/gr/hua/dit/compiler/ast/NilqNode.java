@@ -7,5 +7,7 @@ public class NilqNode extends Expr {
     @Override
     public void print(String indent) {
         System.out.println(indent + "nil?");
+        if (e != null) e.print(indent + "  ");
+
     }
 }

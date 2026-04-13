@@ -16,7 +16,7 @@ public class CallExpr extends Expr {
         System.out.println(indent + "call: " + id );
         if (args != null) {
             for (Expr arg : args) {
-                if (args != null) arg.print(indent + "  ");
+                if (arg != null) arg.print(indent + "  ");
             }
         }
     }

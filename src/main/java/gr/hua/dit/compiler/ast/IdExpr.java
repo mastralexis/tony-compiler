@@ -6,6 +6,6 @@ public class IdExpr extends Expr {
 
     @Override
     public void print(String indent) {
-        System.out.println(indent + "id(" + name + ")");
+        System.out.println(indent + name);
     }
 }

@@ -16,10 +16,11 @@ public class Formal extends ASTNode {
     @Override
     public void print(String indent) {
         String refString = isReference ? "ref(" : "";   // add ref in the string if isReference is true
+        String closing = isReference ? ")" : "";
         String vars = (variables != null) ? String.join(", ", variables) : "";
-        System.out.println(indent + refString + vars);
+        System.out.println(indent + refString + vars + closing);
         if (type != null) {
-            type.print(indent);
+            type.print(indent + "  ");
         }
     }
 }

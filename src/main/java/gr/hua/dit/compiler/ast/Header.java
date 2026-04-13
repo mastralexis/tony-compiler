@@ -17,11 +17,11 @@ public class Header extends ASTNode {
     public void print(String indent) {
         System.out.println(indent + "Header: " + name);
         if (returnType != null) {
-            returnType.print(indent + indent);
+            returnType.print(indent + "  ");
         }
         if (formals != null && !formals.isEmpty()) {
             for (Formal formal : formals) {
-                if (formal != null) formal.print(indent + indent);
+                if (formal != null) formal.print(indent + "  ");
             }
         }
     }

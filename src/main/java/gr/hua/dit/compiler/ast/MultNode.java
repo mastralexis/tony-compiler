@@ -14,7 +14,7 @@ public class MultNode extends Expr {
     public void print(String indent) {
         System.out.println(indent + "*");
         if (e1 != null) e1.print(indent + "  ");
-        if (e2 != null) e2.print(indent +_"  ");
+        if (e2 != null) e2.print(indent + "  ");
     }
 }
 
