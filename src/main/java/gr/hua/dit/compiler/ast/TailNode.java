@@ -7,6 +7,6 @@ public class TailNode extends Expr {
     @Override
     public void print(String indent) {
         System.out.println(indent + "tail");
-        if (e != null) e.print(indent);
+        if (e != null) e.print(indent + "  ");
     }
 }

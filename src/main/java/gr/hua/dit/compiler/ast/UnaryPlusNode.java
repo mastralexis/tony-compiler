@@ -10,6 +10,6 @@ public class UnaryPlusNode extends Expr {
     @Override
     public void print(String indent) {
         System.out.println(indent + "(+)");
-        if (e != null) e.print(indent);
+        if (e != null) e.print(indent + "  ");
     }
 }

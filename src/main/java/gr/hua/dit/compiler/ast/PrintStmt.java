@@ -9,6 +9,6 @@ public class PrintStmt extends Stmt {
     @Override
     public void print(String indent) {
         System.out.println(indent + "print");
-        if (e != null) e.print(indent);
+        if (e != null) e.print(indent + "  ");
     }
 }

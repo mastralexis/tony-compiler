@@ -7,6 +7,6 @@ public class HeadExpr extends Expr {
     @Override
     public void print(String indent) {
         System.out.println(indent + "head");
-        if (e != null) e.print(indent);
+        if (e != null) e.print(indent + "  ");
     }
 }
