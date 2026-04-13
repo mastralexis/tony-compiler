@@ -10,7 +10,7 @@ public class DivNode extends Expr{
     @Override
     public void print(String indent) {
         System.out.println(indent + "(/)");
-        e1.print(indent);
-        e2.print(indent);
+        e1.print(indent + "  ");
+        e2.print(indent + "  ");
     }
 }
