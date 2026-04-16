@@ -18,9 +18,11 @@ public class Formal extends ASTNode {
         String refString = isReference ? "ref(" : "";   // add ref in the string if isReference is true
         String closing = isReference ? ")" : "";
         String vars = (variables != null) ? String.join(", ", variables) : "";
-        System.out.println(indent + refString + vars + closing);
+        System.out.print(indent + refString + vars + closing);
         if (type != null) {
-            type.print(indent + "  ");
+            System.out.print(" : ");
+            type.print("");
         }
+        System.out.println();
     }
 }

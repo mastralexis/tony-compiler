@@ -18,6 +18,7 @@ public class Header extends ASTNode {
         System.out.println(indent + "Header: " + name);
         if (returnType != null) {
             returnType.print(indent + "  ");
+            System.out.println();
         }
         if (formals != null && !formals.isEmpty()) {
             for (Formal formal : formals) {
