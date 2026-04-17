@@ -24,7 +24,10 @@ public class NewExpr extends Expr {
     @Override
     public void print(String indent) {
         System.out.println(indent + "new");
-        if (t != null) t.print(indent + "  ");
+        if (t != null) {
+            t.print(indent + "  ");
+            System.out.println();
+        }
         if (e != null) e.print(indent + "  ");
     }
 }

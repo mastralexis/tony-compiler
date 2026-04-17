@@ -33,18 +33,26 @@ public class ForStmt extends Stmt {
      */
     @Override
     public void print(String indent) {
+        System.out.println(indent + "for");
+
         if (init != null &&  !init.isEmpty()) {
-            System.out.println(indent + "init");
-            for (Stmt stmt : init) stmt.print(indent + "  ");
+            System.out.println(indent + "init:");
+            for (Stmt stmt : init) stmt.print(indent + "    ");
         }
-        if (cond != null) cond.print(indent + "  ");
+
+        if (cond != null) {
+            System.out.println(indent + "cond:");
+            cond.print(indent + "    ");
+        }
 
         if (step != null && !step.isEmpty()) {
-            for (Stmt stmt : step) stmt.print(indent + "  ");
+            System.out.println(indent + "step:");
+            for (Stmt stmt : step) stmt.print(indent + "    ");
         }
 
         if (body != null && !body.isEmpty()) {
-            for (Stmt stmt : body) stmt.print(indent + "  ");
+            System.out.println(indent + "body:");
+            for (Stmt stmt : body) stmt.print(indent + "    ");
         }
     }
 }
