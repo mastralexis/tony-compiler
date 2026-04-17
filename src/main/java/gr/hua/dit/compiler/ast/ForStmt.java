@@ -2,12 +2,24 @@ package gr.hua.dit.compiler.ast;
 
 import java.util.List;
 
+/**
+ * Represents a for loop statement in the AST
+ * It contains initialization statements, the loop condition, iteration step statements
+ * and a loop body that consist of a list of basic statements
+ */
 public class ForStmt extends Stmt {
     private List<Stmt> init;
     private Expr cond;
     private List<Stmt> step;
     private List<Stmt> body;
 
+    /**
+     * Constructor
+     * @param init A list of statements executed once before the loop begins
+     * @param cond The condition expression evaluated before each iteration
+     * @param step A list of statements executed at the end of each iteration (like variable incrementing)
+     * @param body A list of statements comprising the main body of the loop
+     */
     public ForStmt(List<Stmt> init, Expr cond, List<Stmt> step, List<Stmt> body) {
         this.init = init;
         this.cond = cond;
@@ -15,6 +27,10 @@ public class ForStmt extends Stmt {
         this.body = body;
     }
 
+    /**
+     * Prints the initialization, condition, step, and body of the for-loop
+     * @param indent string used to format the AST visually
+     */
     @Override
     public void print(String indent) {
         if (init != null &&  !init.isEmpty()) {

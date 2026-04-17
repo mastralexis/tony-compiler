@@ -1,12 +1,25 @@
 package gr.hua.dit.compiler.ast;
 
+/**
+ * Represents a remainder expression node in the AST
+ */
 public class ModNode extends Expr {
     private Expr e1, e2;
+
+    /**
+     * Constructor
+     * @param e1 the dividend
+     * @param e2 the divisor
+     */
     public ModNode(Expr e1, Expr e2) {
         this.e1 = e1;
         this.e2 = e2;
     }
 
+    /**
+     * Prints "mod" and then the operands
+     * @param indent string used to format the AST visually
+     */
     @Override
     public void print(String indent) {
         System.out.println(indent + "mod");

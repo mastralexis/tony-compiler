@@ -2,6 +2,10 @@ package gr.hua.dit.compiler.ast;
 
 import java.util.List;
 
+/**
+ * Represents a variable definition node in the AST
+ * A definition can have one or more variables of the same type
+ */
 public class VarDef extends ASTNode {
     private Type type;
     private List<String> varNames;
@@ -11,6 +15,10 @@ public class VarDef extends ASTNode {
         this.varNames = varNames;
     }
 
+    /**
+     * Prints the variable name with their declared type
+     * @param indent string used to format the AST visually
+     */
     @Override
     public void print(String indent) {
         System.out.print(indent + "var: ");

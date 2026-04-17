@@ -7,6 +7,12 @@ import java_cup.runtime.Symbol;
 
 import java.io.*;
 
+/**
+ * Compiler entry point
+ * It handles basic command-line arguments for
+ *      1. Printing Tokens: -printTokens
+ *      2. Printing a basic AST representation: -printAST
+ */
 public class Main {
 
     public static void main(String[] args) {

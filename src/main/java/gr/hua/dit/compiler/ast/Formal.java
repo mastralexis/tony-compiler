@@ -2,6 +2,11 @@ package gr.hua.dit.compiler.ast;
 
 import java.util.List;
 
+/**
+ * Represents a formal parameter definition in a function header
+ * A formal parameter can have one or more variables of the same type
+ * and it can be passed by reference
+ */
 public class Formal extends ASTNode {
     private boolean isReference;
     private Type type;
@@ -13,6 +18,11 @@ public class Formal extends ASTNode {
         this.variables = variables;
     }
 
+    /**
+     * Prints the parameter names and their type
+     * It adds "ref(" at the beginning if they are passed by reference
+     * @param indent string used to format the AST visually
+     */
     @Override
     public void print(String indent) {
         String refString = isReference ? "ref(" : "";   // add ref in the string if isReference is true

@@ -1,9 +1,21 @@
 package gr.hua.dit.compiler.ast;
 
+/**
+ * Represents a character literal expression
+ */
 public class CharConstExpr extends Expr {
     private String value;
+
+    /**
+     * Constructor
+     * @param value The character stored as a String
+     */
     public CharConstExpr(String value) { this.value = value; }
 
+    /**
+     * Prints the literal character inside of single quotes
+     * @param indent string used to format the AST visually
+     */
     @Override
     public void print(String indent) {
         System.out.println(indent + "'" + value + "'");

@@ -2,6 +2,11 @@ package gr.hua.dit.compiler.ast;
 
 import java.util.List;
 
+/**
+ * Represents a function definition in the AST
+ * It consists of a header, optional local definitions
+ * and a list of statements that represent the function body
+ */
 public class FuncDef extends ASTNode {
     private Header header;
     private List<ASTNode> localDefs;
@@ -13,6 +18,11 @@ public class FuncDef extends ASTNode {
         this.statements = statements;
     }
 
+    /**
+     * Prints "func" and its headers, local definitions
+     * and statements to visualize the tree structure
+     * @param indent string used to format the AST visually
+     */
     @Override
     public void print(String indent) {
         System.out.println(indent + "func");

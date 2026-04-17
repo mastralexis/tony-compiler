@@ -2,6 +2,10 @@ package gr.hua.dit.compiler.ast;
 
 import java.util.List;
 
+/**
+ * Represents yje signature of a function in the AST
+ * It contains the functions return type, name and formal parameters
+ */
 public class Header extends ASTNode {
     private Type returnType;
     private String name;
@@ -13,6 +17,10 @@ public class Header extends ASTNode {
         this.formals = formals;
     }
 
+    /**
+     * Prints the function's name, return type, formals
+     * @param indent string used to format the AST visually
+     */
     @Override
     public void print(String indent) {
         System.out.println(indent + "Header: " + name);

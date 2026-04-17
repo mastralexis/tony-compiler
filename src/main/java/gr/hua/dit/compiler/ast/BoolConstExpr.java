@@ -1,5 +1,8 @@
 package gr.hua.dit.compiler.ast;
 
+/**
+ * Represents a boolean literal
+ */
 public class BoolConstExpr extends Expr {
     private boolean value;
     public BoolConstExpr(boolean value) {

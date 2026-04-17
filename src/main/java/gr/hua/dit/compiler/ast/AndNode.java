@@ -1,12 +1,25 @@
 package gr.hua.dit.compiler.ast;
 
+/**
+ * Represents a logical AND expression node in a AST
+ */
 public class AndNode extends Expr {
     private Expr e1, e2;
+
+    /**
+     * Constructor
+     * @param e1 The left-hand boolean expression
+     * @param e2 The right-hand boolean expression
+     */
     public AndNode(Expr e1, Expr e2) {
         this.e1 = e1;
         this.e2 = e2;
     }
 
+    /**
+     * Prints the "and" operator and its left and right operands
+     * @param indent string used to format the AST visually
+     */
     @Override
     public void print(String indent) {
         System.out.println(indent + "(and)");

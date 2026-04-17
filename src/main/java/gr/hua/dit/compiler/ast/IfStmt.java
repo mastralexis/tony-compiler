@@ -2,6 +2,10 @@ package gr.hua.dit.compiler.ast;
 
 import java.util.List;
 
+/**
+ * Represents an if statement node in the AST
+ * It has the condition, "then" block and an optional "else" or "elsif
+ */
 public class IfStmt extends Stmt {
 
     private Expr c;
@@ -14,6 +18,11 @@ public class IfStmt extends Stmt {
         this.elseStmt = elseStmt;
     }
 
+    /**
+     * Prints the "if" structure, including its condition, the "then" statements
+     * and the "else" if it exists
+     * @param indent string used to format the AST visually
+     */
     @Override
     public void print(String indent) {
         System.out.println(indent + "if");
