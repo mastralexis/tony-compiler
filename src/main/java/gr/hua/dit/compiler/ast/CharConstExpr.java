@@ -1,5 +1,9 @@
 package gr.hua.dit.compiler.ast;
 
+import gr.hua.dit.compiler.errors.SemanticException;
+import gr.hua.dit.compiler.symbols.SymbolTable;
+import gr.hua.dit.compiler.types.BasicType;
+
 /**
  * Represents a character literal expression
  */
@@ -19,5 +23,10 @@ public class CharConstExpr extends Expr {
     @Override
     public void print(String indent) {
         System.out.println(indent + "'" + value + "'");
+    }
+
+    @Override
+    public void sem(SymbolTable tbl) throws SemanticException {
+        this.type = BasicType.Char;
     }
 }

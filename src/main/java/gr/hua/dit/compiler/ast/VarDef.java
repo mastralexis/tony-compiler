@@ -7,10 +7,10 @@ import java.util.List;
  * A definition can have one or more variables of the same type
  */
 public class VarDef extends ASTNode {
-    private Type type;
+    private TypeNode type;
     private List<String> varNames;
 
-    public VarDef(Type type, List<String> varNames) {
+    public VarDef(TypeNode type, List<String> varNames) {
         this.type = type;
         this.varNames = varNames;
     }

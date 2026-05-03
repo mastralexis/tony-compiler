@@ -7,11 +7,11 @@ import java.util.List;
  * It contains the functions return type, name and formal parameters
  */
 public class Header extends ASTNode {
-    private Type returnType;
+    private TypeNode returnType;
     private String name;
     private List<Formal> formals;
 
-    public Header(Type returnType, String name, List<Formal> formals) {
+    public Header(TypeNode returnType, String name, List<Formal> formals) {
         this.returnType = returnType;
         this.name = name;
         this.formals = formals;

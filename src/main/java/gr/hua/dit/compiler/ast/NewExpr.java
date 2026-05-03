@@ -4,7 +4,7 @@ package gr.hua.dit.compiler.ast;
  * Represents a memory allocation (new) expression
  */
 public class NewExpr extends Expr {
-    private Type t;
+    private TypeNode t;
     private Expr e;
 
     /**
@@ -12,7 +12,7 @@ public class NewExpr extends Expr {
      * @param t The data type of the elements being allocated
      * @param e The expression evaluating the size of the allocation
      */
-    public NewExpr(Type t, Expr e) {
+    public NewExpr(TypeNode t, Expr e) {
         this.t = t;
         this.e = e;
     }

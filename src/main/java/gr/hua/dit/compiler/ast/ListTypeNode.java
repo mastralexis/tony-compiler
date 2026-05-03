@@ -3,14 +3,14 @@ package gr.hua.dit.compiler.ast;
 /**
  * Represents a list data type
  */
-public class ListType extends Type {
-    private Type innerType;
+public class ListTypeNode extends TypeNode {
+    private TypeNode innerType;
 
     /**
      * Constructor
      * @param innerType The data type of the elements in the lists
      */
-    public ListType(Type innerType) {
+    public ListTypeNode(TypeNode innerType) {
         this.innerType = innerType;
     }
 

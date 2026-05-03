@@ -1,5 +1,9 @@
 package gr.hua.dit.compiler.ast;
 
+import gr.hua.dit.compiler.errors.SemanticException;
+import gr.hua.dit.compiler.symbols.SymbolTable;
+import gr.hua.dit.compiler.types.BasicType;
+
 /**
  * Represents a unary plus expression node in the AST
  */
@@ -22,5 +26,11 @@ public class UnaryPlusNode extends Expr {
     public void print(String indent) {
         System.out.println(indent + "(+)");
         if (e != null) e.print(indent + "  ");
+    }
+
+    @Override
+    public void sem(SymbolTable tbl) throws SemanticException {
+        e.typeCheck(tbl, BasicType.Int);
+        this.type = BasicType.Int;
     }
 }

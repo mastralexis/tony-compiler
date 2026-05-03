@@ -2,6 +2,7 @@ package gr.hua.dit.compiler.ast;
 
 import gr.hua.dit.compiler.errors.SemanticException;
 import gr.hua.dit.compiler.symbols.*;
+import gr.hua.dit.compiler.types.Type;
 
 /**
  * A base class representing an expression node in the AST

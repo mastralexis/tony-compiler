@@ -3,14 +3,14 @@ package gr.hua.dit.compiler.ast;
 /**
  * Represents an array data type
  */
-public class ArrayType extends Type {
-    private Type innerType;
+public class ArrayTypeNode extends TypeNode {
+    private TypeNode innerType;
 
     /**
      * Constructor
      * @param innerType The data type of the elements contained within the array
      */
-    public ArrayType(Type innerType) {
+    public ArrayTypeNode(TypeNode innerType) {
         this.innerType = innerType;
     }
 

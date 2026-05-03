@@ -1,4 +1,8 @@
 package gr.hua.dit.compiler.ast;
+import gr.hua.dit.compiler.errors.SemanticException;
+import gr.hua.dit.compiler.symbols.SymbolTable;
+import gr.hua.dit.compiler.types.ArrayType;
+import gr.hua.dit.compiler.types.BasicType;
 
 /**
  * Represents a string literal expression node in the AST
@@ -19,5 +23,10 @@ public class StringConstExpr extends Expr {
     @Override
     public void print(String indent) {
         System.out.println(indent + value);
+    }
+
+    @Override
+    public void sem(SymbolTable tbl) throws SemanticException {
+        this.type = new ArrayType(BasicType.Char);
     }
 }

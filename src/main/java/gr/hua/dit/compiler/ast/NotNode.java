@@ -1,5 +1,9 @@
 package gr.hua.dit.compiler.ast;
 
+import gr.hua.dit.compiler.errors.SemanticException;
+import gr.hua.dit.compiler.symbols.SymbolTable;
+import gr.hua.dit.compiler.types.BasicType;
+
 /**
  * Represents a logical NOT expression node in the AST
  */
@@ -16,5 +20,11 @@ public class NotNode extends Expr {
     public void print(String indent) {
         System.out.println(indent + "not");
         if (e != null) e.print(indent + "  ");
+    }
+
+    @Override
+    public void sem(SymbolTable tbl) throws SemanticException {
+        e.typeCheck(tbl, BasicType.Bool);
+        this.type = BasicType.Bool;
     }
 }

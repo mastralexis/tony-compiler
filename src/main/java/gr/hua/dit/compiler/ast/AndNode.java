@@ -1,5 +1,9 @@
 package gr.hua.dit.compiler.ast;
 
+import gr.hua.dit.compiler.errors.SemanticException;
+import gr.hua.dit.compiler.symbols.SymbolTable;
+import gr.hua.dit.compiler.types.BasicType;
+
 /**
  * Represents a logical AND expression node in a AST
  */
@@ -25,5 +29,12 @@ public class AndNode extends Expr {
         System.out.println(indent + "(and)");
         if (e1 != null) e1.print(indent + "  ");
         if (e2 != null) e2.print(indent + "  ");
+    }
+
+    @Override
+    public void sem(SymbolTable tbl) throws SemanticException {
+        e1.typeCheck(tbl, BasicType.Bool);
+        e2.typeCheck(tbl, BasicType.Bool);
+        this.type = BasicType.Bool;
     }
 }

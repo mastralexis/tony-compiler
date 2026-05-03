@@ -29,7 +29,7 @@ non terminal Program program;
 non terminal FuncDef func_def;
 non terminal Header header;
 non terminal Formal formal;
-non terminal Type type;
+non terminal TypeNode type;
 non terminal FuncDecl func_decl;
 non terminal VarDef var_def;
 non terminal Stmt stmt;
@@ -155,11 +155,11 @@ call ::= T_id:i T_lpar expr_l:args T_rpar       {: RESULT = new CallExpr(i, args
        | T_id:i T_lpar T_rpar                   {: RESULT = new CallExpr(i, new ArrayList<Expr>()); :}
        ;
 
-type ::= T_int                                  {: RESULT = new IntType();            :}
-       | T_bool                                 {: RESULT = new BoolType();           :}
-       | T_char                                 {: RESULT = new CharType();           :}
-       | type:t T_lbrac T_rbrac                 {: RESULT = new ArrayType(t);         :}
-       | T_list T_lbrac type:t T_rbrac          {: RESULT = new ListType(t);          :}
+type ::= T_int                                  {: RESULT = new IntTypeNode();        :}
+       | T_bool                                 {: RESULT = new BoolTypeNode();       :}
+       | T_char                                 {: RESULT = new CharTypeNode();       :}
+       | type:t T_lbrac T_rbrac                 {: RESULT = new ArrayTypeNode(t);     :}
+       | T_list T_lbrac type:t T_rbrac          {: RESULT = new ListTypeNode(t);      :}
        ;
 
 /* Left Recursive Lists*/

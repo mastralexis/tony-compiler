@@ -1,5 +1,9 @@
 package gr.hua.dit.compiler.ast;
 
+import gr.hua.dit.compiler.errors.SemanticException;
+import gr.hua.dit.compiler.symbols.SymbolEntry;
+import gr.hua.dit.compiler.symbols.SymbolTable;
+
 /**
  * Represents an identifier expression node in the AST
  */
@@ -19,5 +23,21 @@ public class IdExpr extends Expr {
     @Override
     public void print(String indent) {
         System.out.println(indent + name);
+    }
+
+    @Override
+    public void sem(SymbolTable tbl) throws SemanticException {
+        SymbolEntry entry = tbl.lookup(name);
+
+        if (entry != null) {
+            this.type = entry.getType();
+        } else {
+            throw new SemanticException("Undeclared id: " + name);
+        }
+    }
+
+    @Override
+    public boolean isLValue() {
+        return true;
     }
 }
