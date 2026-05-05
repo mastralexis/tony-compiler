@@ -1,5 +1,8 @@
 package gr.hua.dit.compiler.ast;
 
+import gr.hua.dit.compiler.errors.SemanticException;
+import gr.hua.dit.compiler.symbols.SymbolTable;
+
 /**
  * Represents an assignment statement node in the AST
  * Used for assigning the result of an expression to a specific variable or array index
@@ -29,5 +32,13 @@ public class AssignStmt extends Stmt {
         System.out.println(indent + ":=");
         if (var != null) var.print(indent + "  ");
         if (e != null) e.print(indent + "  ");
+    }
+
+    @Override
+    public void sem(SymbolTable tbl) throws SemanticException {
+        if (var != null) var.sem(tbl);
+        if (e != null) e.sem(tbl);
+        if (!var.isLValue()) throw new SemanticException("Meta auto");
+        if (!var.getType().equals(e.getType())) throw new SemanticException("Kai auto");
     }
 }

@@ -1,5 +1,9 @@
 package gr.hua.dit.compiler.ast;
 
+import gr.hua.dit.compiler.errors.SemanticException;
+import gr.hua.dit.compiler.symbols.SymbolTable;
+import gr.hua.dit.compiler.types.BasicType;
+
 import java.util.List;
 
 /**
@@ -37,6 +41,25 @@ public class IfStmt extends Stmt {
             else if (elseStmt instanceof List) {
                 for (Object o: (List<?>) elseStmt) {
                     ((ASTNode) o).print(indent + "  ");
+                }
+            }
+        }
+    }
+
+    @Override
+    public void sem(SymbolTable tbl) throws SemanticException {
+        if (c != null) c.typeCheck(tbl, BasicType.Bool);
+        if (thenStmt != null && !thenStmt.isEmpty()) {
+            for (Stmt stmt : thenStmt) {
+                stmt.sem(tbl);
+            }
+        }
+        if (elseStmt != null) {
+            if (elseStmt instanceof ASTNode) {
+                ((ASTNode) elseStmt).sem(tbl);
+            } else if (elseStmt instanceof List) {
+                for (Object o : (List<?>) elseStmt) {
+                    ((ASTNode) o).sem(tbl);
                 }
             }
         }

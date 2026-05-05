@@ -4,6 +4,11 @@ import gr.hua.dit.compiler.errors.SemanticException;
 import gr.hua.dit.compiler.symbols.SymbolTable;
 import gr.hua.dit.compiler.types.BasicType;
 
+/**
+ * For logical operations
+ * Enforces that both operands evaluate to a bool type and sets the
+ * resulting expression type to bool
+ */
 public abstract class LogicalNode extends Expr {
     protected Expr e1, e2;
 

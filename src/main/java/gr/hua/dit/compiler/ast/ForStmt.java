@@ -1,5 +1,9 @@
 package gr.hua.dit.compiler.ast;
 
+import gr.hua.dit.compiler.errors.SemanticException;
+import gr.hua.dit.compiler.symbols.SymbolTable;
+import gr.hua.dit.compiler.types.BasicType;
+
 import java.util.List;
 
 /**
@@ -54,5 +58,13 @@ public class ForStmt extends Stmt {
             System.out.println(indent + "body:");
             for (Stmt stmt : body) stmt.print(indent + "    ");
         }
+    }
+
+    @Override
+    public void sem(SymbolTable tbl) throws SemanticException {
+        if (init != null && !init.isEmpty()) for (Stmt stmt : init) stmt.sem(tbl);
+        if (cond != null)                    cond.typeCheck(tbl, BasicType.Bool);
+        if (step != null && !step.isEmpty()) for (Stmt stmt : step) stmt.sem(tbl);
+        if (body != null && !body.isEmpty()) for (Stmt stmt : body) stmt.sem(tbl);
     }
 }

@@ -4,6 +4,11 @@ import gr.hua.dit.compiler.errors.SemanticException;
 import gr.hua.dit.compiler.symbols.SymbolTable;
 import gr.hua.dit.compiler.types.BasicType;
 
+/**
+ * For arithmetic operations.
+ * Enforces that both operands are integers and sets
+ * the resulting expression type to Int
+ */
 public abstract class NumericOpNode extends Expr {
     protected Expr e1;
     protected Expr e2;

@@ -6,6 +6,11 @@ import gr.hua.dit.compiler.symbols.SymbolTable;
 import gr.hua.dit.compiler.types.BasicType;
 import gr.hua.dit.compiler.types.Type;
 
+/**
+ * For relational comparison operations
+ * Enforces that both operands share the same basic type and sets
+ * the resulting experssion type to bool
+ */
 public abstract class RelationalNode extends Expr {
     protected Expr e1, e2;
 
