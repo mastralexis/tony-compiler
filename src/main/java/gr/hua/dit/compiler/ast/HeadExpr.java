@@ -1,5 +1,9 @@
 package gr.hua.dit.compiler.ast;
 
+import gr.hua.dit.compiler.errors.SemanticException;
+import gr.hua.dit.compiler.symbols.SymbolTable;
+import gr.hua.dit.compiler.types.ListType;
+
 /**
  * Represents the list head expression
  */
@@ -11,6 +15,12 @@ public class HeadExpr extends Expr {
      * @param e the expression evaluating to a list
      */
     public HeadExpr(Expr e) { this.e = e; }
+
+    public void sem(SymbolTable tbl) throws SemanticException {
+        e.sem(tbl);
+        if (!(e.getType() instanceof ListType)) throw new SemanticException("head operator requires a list");
+        this.type = ((ListType) e.getType()).getBaseType();
+    }
 
     /**
      * Prints the "head: identifier and the list expression

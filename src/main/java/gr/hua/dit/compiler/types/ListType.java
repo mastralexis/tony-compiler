@@ -7,11 +7,15 @@ public class ListType extends Type {
         this.baseType = listType;
     }
 
+    public Type getBaseType() {
+        return baseType;
+    }
 
     @Override
     public boolean equals(Type t) {
         if (t instanceof ListType) {
             ListType that = (ListType) t;
+            if (this.baseType == null || that.baseType == null) return true;
             return this.baseType.equals(that.baseType);
         }
         return false;

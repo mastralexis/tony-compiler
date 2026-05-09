@@ -1,5 +1,10 @@
 package gr.hua.dit.compiler.ast;
 
+import gr.hua.dit.compiler.errors.SemanticException;
+import gr.hua.dit.compiler.symbols.SymbolTable;
+import gr.hua.dit.compiler.types.ArrayType;
+import gr.hua.dit.compiler.types.BasicType;
+
 /**
  * Represents a memory allocation (new) expression
  */
@@ -15,6 +20,11 @@ public class NewExpr extends Expr {
     public NewExpr(TypeNode t, Expr e) {
         this.t = t;
         this.e = e;
+    }
+
+    public void sem(SymbolTable tbl) throws SemanticException {
+        e.typeCheck(tbl, BasicType.Int);
+        this.type = new ArrayType(t.getType());
     }
 
     /**
