@@ -11,6 +11,7 @@ import gr.hua.dit.compiler.symbols.SymbolTable;
  * and a list of statements that represent the function body
  */
 public class FuncDef extends ASTNode {
+
     private Header header;
     private List<ASTNode> localDefs;
     private List<Stmt> statements;
@@ -19,6 +20,33 @@ public class FuncDef extends ASTNode {
         this.header = header;
         this.localDefs = localDefs;
         this.statements = statements;
+    }
+
+    @Override
+    public void sem(SymbolTable tbl) throws SemanticException {
+        if (header != null) header.sem(tbl);
+        tbl.openScope();
+        if (header != null && header.getFormals() != null) {
+            for (Formal formal : header.getFormals()) {
+                if (formal.getNames() != null) {
+                    for (String paramName : formal.getNames()) {
+                        tbl.addParameter(paramName, formal.getType(), formal.isReference());
+                    }
+                }
+            }
+        }
+        if (localDefs != null) {
+            for (ASTNode def : localDefs) {
+                if (def != null) def.sem(tbl);
+            }
+        }
+
+        if (statements != null) {
+            for (Stmt stmt : statements) {
+                if (stmt != null) stmt.sem(tbl);
+            }
+        }
+        tbl.closeScope();
     }
 
     /**
@@ -48,8 +76,4 @@ public class FuncDef extends ASTNode {
         }
     }
 
-    @Override
-    public void sem(SymbolTable tbl) throws SemanticException {
-
-    }
 }

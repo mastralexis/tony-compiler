@@ -1,6 +1,12 @@
 package gr.hua.dit.compiler.ast;
 
+import java.util.ArrayList;
 import java.util.List;
+
+import gr.hua.dit.compiler.errors.SemanticException;
+import gr.hua.dit.compiler.symbols.SymbolTable;
+import gr.hua.dit.compiler.types.FuncType;
+import gr.hua.dit.compiler.types.Type;
 
 /**
  * Represents yje signature of a function in the AST
@@ -15,6 +21,30 @@ public class Header extends ASTNode {
         this.returnType = returnType;
         this.name = name;
         this.formals = formals;
+    }
+
+    public TypeNode getReturnType() { return returnType; }
+    public String getName() { return name; }
+    public List<Formal> getFormals() { return formals; }
+
+
+    @Override
+    public void sem(SymbolTable tbl) throws SemanticException {
+        Type retType = (returnType != null) ? returnType.getType() : null;
+
+        List<Type> paramTypes = new ArrayList<>();
+        if (formals != null) {
+            for (Formal formal : formals) {
+                if (formal.getNames() != null) {
+                    for (int i = 0; i < formal.getNames().size(); i++) {
+                        paramTypes.add(formal.getType());
+                    }
+                }
+            }
+        }
+
+        FuncType funcType = new FuncType(paramTypes, retType);
+        tbl.addFunction(name, funcType);
     }
 
     /**

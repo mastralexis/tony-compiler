@@ -10,6 +10,7 @@ import gr.hua.dit.compiler.types.Type;
  * and it can be passed by reference
  */
 public class Formal extends ASTNode {
+
     private boolean isReference;
     private TypeNode type;
     private List<String> variables;
@@ -22,6 +23,14 @@ public class Formal extends ASTNode {
 
     public Type getType() {
         return type != null ? type.getType() : null;
+    }
+
+    public List<String> getNames() {
+        return variables;
+    }
+    
+    public boolean isReference() {
+        return isReference;
     }
 
     /**
