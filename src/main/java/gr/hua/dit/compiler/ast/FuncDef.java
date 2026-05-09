@@ -2,6 +2,9 @@ package gr.hua.dit.compiler.ast;
 
 import java.util.List;
 
+import gr.hua.dit.compiler.errors.SemanticException;
+import gr.hua.dit.compiler.symbols.SymbolTable;
+
 /**
  * Represents a function definition in the AST
  * It consists of a header, optional local definitions
@@ -43,5 +46,10 @@ public class FuncDef extends ASTNode {
                 }
             }
         }
+    }
+
+    @Override
+    public void sem(SymbolTable tbl) throws SemanticException {
+
     }
 }

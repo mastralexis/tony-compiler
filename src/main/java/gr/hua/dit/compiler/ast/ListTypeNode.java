@@ -1,5 +1,7 @@
 package gr.hua.dit.compiler.ast;
 
+import gr.hua.dit.compiler.types.ListType;
+
 /**
  * Represents a list data type
  */
@@ -12,6 +14,7 @@ public class ListTypeNode extends TypeNode {
      */
     public ListTypeNode(TypeNode innerType) {
         this.innerType = innerType;
+        this.type = new ListType(innerType.getType());
     }
 
     /**

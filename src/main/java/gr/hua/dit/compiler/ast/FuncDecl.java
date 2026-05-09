@@ -1,5 +1,8 @@
 package gr.hua.dit.compiler.ast;
 
+import gr.hua.dit.compiler.errors.SemanticException;
+import gr.hua.dit.compiler.symbols.SymbolTable;
+
 /**
  * Represents a function declaration node in the AST
  * it only specifies the function's header
@@ -21,5 +24,12 @@ public class FuncDecl extends ASTNode {
     public void print(String indent) {
         System.out.println(indent);
         if (header != null) header.print(indent + "  ");
+    }
+
+    @Override
+    public void sem(SymbolTable tbl) throws SemanticException {
+        if (header != null) {
+            header.sem(tbl);
+        }
     }
 }

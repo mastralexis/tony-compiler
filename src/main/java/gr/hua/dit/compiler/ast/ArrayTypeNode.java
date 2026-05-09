@@ -1,5 +1,7 @@
 package gr.hua.dit.compiler.ast;
 
+import gr.hua.dit.compiler.types.ArrayType;
+
 /**
  * Represents an array data type
  */
@@ -12,6 +14,7 @@ public class ArrayTypeNode extends TypeNode {
      */
     public ArrayTypeNode(TypeNode innerType) {
         this.innerType = innerType;
+        this.type = new ArrayType(innerType.getType());
     }
 
     /**

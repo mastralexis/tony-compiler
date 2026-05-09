@@ -2,6 +2,8 @@ package gr.hua.dit.compiler.ast;
 
 import java.util.List;
 
+import gr.hua.dit.compiler.types.Type;
+
 /**
  * Represents a formal parameter definition in a function header
  * A formal parameter can have one or more variables of the same type
@@ -16,6 +18,10 @@ public class Formal extends ASTNode {
         this.isReference = isReference;
         this.type = type;
         this.variables = variables;
+    }
+
+    public Type getType() {
+        return type != null ? type.getType() : null;
     }
 
     /**

@@ -2,6 +2,10 @@ package gr.hua.dit.compiler.ast;
 
 import java.util.List;
 
+import gr.hua.dit.compiler.errors.SemanticException;
+import gr.hua.dit.compiler.symbols.SymbolTable;
+import gr.hua.dit.compiler.types.Type;
+
 /**
  * Represents a variable definition node in the AST
  * A definition can have one or more variables of the same type
@@ -30,5 +34,15 @@ public class VarDef extends ASTNode {
             type.print("");
         }
         System.out.println();   // just new line
+    }
+
+    @Override
+    public void sem(SymbolTable tbl) throws SemanticException {
+        Type foundType = type.getType();
+        if (varNames != null) {
+            for (String name : varNames) {
+                tbl.addVariable(name, foundType);
+            }
+        }
     }
 }

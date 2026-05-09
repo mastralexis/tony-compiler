@@ -27,7 +27,7 @@ public class IdExpr extends Expr {
 
     @Override
     public void sem(SymbolTable tbl) throws SemanticException {
-        SymbolEntry entry = tbl.lookup(name);
+        SymbolEntry entry = tbl.lookupRec(name);
 
         if (entry != null) {
             this.type = entry.getType();

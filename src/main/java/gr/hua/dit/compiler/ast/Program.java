@@ -1,5 +1,8 @@
 package gr.hua.dit.compiler.ast;
 
+import gr.hua.dit.compiler.errors.SemanticException;
+import gr.hua.dit.compiler.symbols.SymbolTable;
+
 /**
  * The root node of the AST
  * a program consists of a main function
@@ -21,5 +24,13 @@ public class Program extends ASTNode {
         if (mainFunction != null) {
             mainFunction.print(indent + "  ");
         }
+    }
+
+    @Override
+    public void sem(SymbolTable tbl) throws SemanticException {
+        if (mainFunction != null) 
+            mainFunction.sem(tbl);
+        else 
+            throw new SemanticException("Program must have a main function");
     }
 }
