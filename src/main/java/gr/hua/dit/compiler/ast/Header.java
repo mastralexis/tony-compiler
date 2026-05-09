@@ -33,17 +33,19 @@ public class Header extends ASTNode {
         Type retType = (returnType != null) ? returnType.getType() : null;
 
         List<Type> paramTypes = new ArrayList<>();
+        List<Boolean> paramRefs = new ArrayList<>();
         if (formals != null) {
             for (Formal formal : formals) {
                 if (formal.getNames() != null) {
                     for (int i = 0; i < formal.getNames().size(); i++) {
                         paramTypes.add(formal.getType());
+                        paramRefs.add(formal.isReference());
                     }
                 }
             }
         }
 
-        FuncType funcType = new FuncType(paramTypes, retType);
+        FuncType funcType = new FuncType(paramTypes, retType, paramRefs);
         tbl.addFunction(name, funcType);
     }
 

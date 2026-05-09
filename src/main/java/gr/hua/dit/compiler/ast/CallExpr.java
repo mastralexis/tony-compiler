@@ -1,6 +1,14 @@
 package gr.hua.dit.compiler.ast;
 
+import java.util.ArrayList;
 import java.util.List;
+
+import gr.hua.dit.compiler.errors.SemanticException;
+import gr.hua.dit.compiler.symbols.EntryKind;
+import gr.hua.dit.compiler.symbols.SymbolEntry;
+import gr.hua.dit.compiler.symbols.SymbolTable;
+import gr.hua.dit.compiler.types.FuncType;
+import gr.hua.dit.compiler.types.Type;
 
 /**
  * Represents a function call used as an expression node in the AST
@@ -18,6 +26,40 @@ public class CallExpr extends Expr {
     public CallExpr(String id, List<Expr> args) {
         this.id = id;
         this.args = args;
+    }
+
+    @Override
+    public void sem(SymbolTable tbl) throws SemanticException {
+        SymbolEntry entry = tbl.lookupRec(id);
+        
+        if (entry == null || entry.getKind() != EntryKind.FUNCTION) {
+            throw new SemanticException("Undeclared function: " + id);
+        }
+
+        FuncType fType = (FuncType) entry.getType();
+        List<Type> expectedTypes = fType.getArgs();
+        List<Boolean> expectedRefs = fType.getRefs();
+
+        if (args == null) args = new ArrayList<>();
+
+        if (args.size() != expectedTypes.size()) {
+            throw new SemanticException("Function " + id + " expects " + expectedTypes.size() + " arguments, but got " + args.size());
+        }
+
+        for (int i = 0; i < args.size(); i++) {
+            Expr arg = args.get(i);
+            arg.sem(tbl);
+
+            if (!arg.getType().equals(expectedTypes.get(i))) {
+                throw new SemanticException("Type mismatch in argument " + (i + 1) + " of function " + id);
+            }
+
+            if (expectedRefs.get(i) && !arg.isLValue()) {
+                throw new SemanticException("Argument " + (i + 1) + " of function " + id + " is passed by reference and must be an L-Value (like a variable or array).");
+            }
+        }
+
+        this.type = fType.getResult();
     }
 
     /**

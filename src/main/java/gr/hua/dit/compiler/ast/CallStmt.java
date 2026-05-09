@@ -1,5 +1,8 @@
 package gr.hua.dit.compiler.ast;
 
+import gr.hua.dit.compiler.errors.SemanticException;
+import gr.hua.dit.compiler.symbols.SymbolTable;
+
 /**
  * Represents a function call used as a standalone statement node in the AST
  * This is used when a function is called primarily for its side effects (like printing)
@@ -14,6 +17,11 @@ public class CallStmt extends Stmt {
      */
     public CallStmt(CallExpr call) {
         this.call = call;
+    }
+
+    @Override
+    public void sem(SymbolTable tbl) throws SemanticException {
+        if (call != null) call.sem(tbl);
     }
 
     /**

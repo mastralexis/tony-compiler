@@ -4,6 +4,7 @@ import java.util.List;
 
 import gr.hua.dit.compiler.errors.SemanticException;
 import gr.hua.dit.compiler.symbols.SymbolTable;
+import gr.hua.dit.compiler.types.Type;
 
 /**
  * Represents a function definition in the AST
@@ -24,8 +25,14 @@ public class FuncDef extends ASTNode {
 
     @Override
     public void sem(SymbolTable tbl) throws SemanticException {
+
         if (header != null) header.sem(tbl);
+
         tbl.openScope();
+
+        Type retType = (header != null && header.getReturnType() != null) ? header.getReturnType().getType() : null;
+        tbl.addVariable("@return_type", retType);
+
         if (header != null && header.getFormals() != null) {
             for (Formal formal : header.getFormals()) {
                 if (formal.getNames() != null) {
