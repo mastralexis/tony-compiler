@@ -1,6 +1,8 @@
 package gr.hua.dit.compiler;
 
 import gr.hua.dit.compiler.ast.Program;
+import gr.hua.dit.compiler.errors.SemanticException;
+import gr.hua.dit.compiler.symbols.SymbolTable;
 import gr.hua.dit.compiler.utils.ASTPrinter;
 import gr.hua.dit.compiler.utils.TokenPrinter;
 import java_cup.runtime.Symbol;
@@ -41,6 +43,11 @@ public class Main {
             System.exit(1);
         }
 
+        if (!fileName.endsWith(".tony")) { 
+            System.err.println("Error: Expected .tony file.");
+            System.exit(1);
+        }
+
         try {
             Reader reader = new FileReader(fileName);
             Lexer l = new Lexer(reader);
@@ -53,16 +60,21 @@ public class Main {
                 Symbol result = p.parse();
                 Program program = (Program) result.value;
                 if (printAST) ASTPrinter.print(program);
+
+                System.out.println("Semantic Analysis");
+                SymbolTable symbolTable = new SymbolTable();
+                program.sem(symbolTable);
+                System.out.println("Compilation completed");
             }
         } catch (FileNotFoundException e) {
             System.err.println("Error: File not found: " + fileName);
             System.exit(1);
+        } catch (SemanticException e) {
+            System.err.println("Semantic Error: " + e.getMessage());
+            System.exit(1);
         } catch (Exception e) {
             System.err.println("Error during execution: " + e.getMessage());
             System.exit(1);
-        } finally {
-            System.out.println("Compilation completed");
-            System.exit(0);
         }
     }
 }

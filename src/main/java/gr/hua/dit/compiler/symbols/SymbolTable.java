@@ -20,12 +20,22 @@ public class SymbolTable {
         initTonyFunctions();
     }
 
+    /**
+     * Looks up a symbol only in the current scope
+     * @param sym The name of the symbol
+     * @return The SymbolEntry (throws null if not found)
+     */
     public SymbolEntry lookup(String sym) {
         Scope s = scopes.getFirst();
         return s.lookupEntry(sym);
     }
 
-    // recurse through all scopes
+    /**
+     * Recursively looks up a symbol starting from the most recent scope
+     * and up to the global Scope
+     * @param sym The name of the symbol
+     * @return The SymbolEntry (can throw null)
+     */
     public SymbolEntry lookupRec(String sym) {
         // first scope in the list in the most recent
         for (Scope s : scopes) {

@@ -36,6 +36,11 @@ To test the lexer:
 java -jar target/compiler-0.0.2.jar -printTokens <path_to_tony_file>
 ```
 
+### Syntax Analysis
+To test the parser:
+```bash
+java -jar target/compiler-0.0.2.jar -printAST <path_to_tony_file>
+```
 
 ---
 ### Created By:
