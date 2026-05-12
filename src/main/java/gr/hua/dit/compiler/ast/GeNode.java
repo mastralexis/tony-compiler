@@ -1,11 +1,5 @@
 package gr.hua.dit.compiler.ast;
 
-import gr.hua.dit.compiler.errors.SemanticException;
-import gr.hua.dit.compiler.errors.TypeException;
-import gr.hua.dit.compiler.symbols.SymbolTable;
-import gr.hua.dit.compiler.types.BasicType;
-import gr.hua.dit.compiler.types.Type;
-
 /**
  * Represents a "greater equal" expression node in the AST
  */
