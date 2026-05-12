@@ -57,6 +57,23 @@ public class FuncDef extends ASTNode {
                 if (stmt != null) stmt.sem(tbl);
             }
         }
+
+        if (header != null && header.getReturnType() != null) {
+            boolean hasReturn = false;
+            if (statements != null) {
+                for (Stmt stmt : statements) {
+                    if (stmt != null && stmt.guaranteesReturn()) {
+                        hasReturn = true;
+                        break;
+                    }
+                }
+            }
+            if (!hasReturn) {
+                throw new SemanticException("Function (" + header.getName() + 
+                    ") declares a return type but does not guarantee a return statement on all execution paths");
+            }
+        }
+
         tbl.closeScope();
     }
 

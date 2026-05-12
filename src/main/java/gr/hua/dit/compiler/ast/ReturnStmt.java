@@ -51,4 +51,9 @@ public class ReturnStmt extends Stmt {
         System.out.println(indent + "return");
         if (e != null) e.print(indent + "  ");
     }
+
+    @Override
+    public boolean guaranteesReturn() {
+        return true;
+    }
 }

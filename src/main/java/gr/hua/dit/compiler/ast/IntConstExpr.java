@@ -34,4 +34,8 @@ public class IntConstExpr extends Expr {
     public void sem(SymbolTable tbl) throws SemanticException {
         this.type = BasicType.Int;
     }
+
+    public Integer getValue() {
+        return value;
+    }
 }

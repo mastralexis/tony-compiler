@@ -24,6 +24,12 @@ public class NewExpr extends Expr {
 
     public void sem(SymbolTable tbl) throws SemanticException {
         e.typeCheck(tbl, BasicType.Int);
+        if (e instanceof IntConstExpr) {
+            int size = ((IntConstExpr) e).getValue();
+            if (size <= 0) {
+                throw new SemanticException("Array size must be a strictly positive integer, got: " + size);
+            }
+        }
         this.type = new ArrayType(t.getType());
     }
 

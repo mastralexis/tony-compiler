@@ -30,4 +30,9 @@ public class ExitStmt extends Stmt {
     public void print(String indent) {
         System.out.println(indent + "exit");
     }
+
+    @Override
+    public boolean guaranteesReturn() {
+        return true;
+    }
 }

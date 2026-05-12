@@ -42,5 +42,6 @@ public class Program extends ASTNode {
         }
 
         mainFunction.sem(tbl);
+        tbl.checkUnresolvedFuntions();
     }
 }

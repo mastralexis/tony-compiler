@@ -64,4 +64,34 @@ public class IfStmt extends Stmt {
             }
         }
     }
+
+    @Override
+    public boolean guaranteesReturn() {
+        if (elseStmt == null) return false;
+
+        boolean thenReturns = false;
+        if (thenStmt != null) {
+            for (Stmt s : thenStmt) {
+                if (s != null && s.guaranteesReturn()) {
+                    thenReturns = true;
+                    break;
+                }
+            }
+        }
+        
+        if (!thenReturns) return false;
+
+        boolean elseReturns = false;
+        if (elseStmt instanceof IfStmt) {
+            elseReturns = ((IfStmt) elseStmt).guaranteesReturn();
+        } else if (elseStmt instanceof List) {
+            for (Object o : (List<?>) elseStmt) {
+                if (o instanceof Stmt && ((Stmt) o).guaranteesReturn()) {
+                    elseReturns = true;
+                    break;
+                }
+            }
+        }
+        return thenReturns && elseReturns;
+    }
 }
