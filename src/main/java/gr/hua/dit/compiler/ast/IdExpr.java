@@ -32,7 +32,7 @@ public class IdExpr extends Expr {
         if (entry != null) {
             this.type = entry.getType();
         } else {
-            throw new SemanticException("Undeclared id: " + name);
+            throw new SemanticException("Undeclared id: " + name, this);
         }
     }
 

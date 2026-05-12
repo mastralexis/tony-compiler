@@ -12,6 +12,14 @@ parser code {:
             super(lexer);
             this.lexer = lexer;
     }
+
+    /**
+     * Helper to line and column to the node and return it
+     */
+    private <T extends ASTNode> T makeNode(T node, int line, int col) {
+        node.setPos(line, col);
+        return node;
+    }
 :}
 
 /* Tokens */
@@ -61,44 +69,44 @@ precedence left T_times, T_div, T_mod;
 start with program;
 
 /* A Program starts with a main function definition */
-program ::= func_def:f                           {: RESULT = new Program(f);           :}
+program ::= func_def:f                           {: RESULT = makeNode(new Program(f), fleft, fright);           :}
           ;
 
 /* Functions consist of a header, optional local definitions and statements */
-func_def ::= T_def header:h T_colon def_l:defs stmt_l:stmts T_end
-                                                 {: RESULT = new FuncDef(h, defs, stmts);:} 
+func_def ::= T_def:d header:h T_colon def_l:defs stmt_l:stmts T_end
+                                                 {: RESULT = makeNode(new FuncDef(h, defs, stmts), dleft, dright); :}
            ;
 
-func_decl ::= T_decl header:h                    {: RESULT = new FuncDecl(h);          :} 
+func_decl ::= T_decl:d header:h                  {: RESULT = makeNode(new FuncDecl(h), dleft, dright);          :}
             ;
 
-header ::= type:t T_id:i T_lpar formal_l:f T_rpar{: RESULT = new Header(t, i, f); :}
-         | type:t T_id:i T_lpar T_rpar           {: RESULT = new Header(t, i, new ArrayList<Formal>()); :}
-         | T_id:i T_lpar formal_l:f T_rpar       {: RESULT = new Header(null, i, f); :}
-         | T_id:i T_lpar T_rpar                  {: RESULT = new Header(null, i, new ArrayList<Formal>()); :}
+header ::= type:t T_id:i T_lpar formal_l:f T_rpar{: RESULT = makeNode(new Header(t, i, f), ileft, iright); :}
+         | type:t T_id:i T_lpar T_rpar           {: RESULT = makeNode(new Header(t, i, new ArrayList<Formal>()), ileft, iright); :}
+         | T_id:i T_lpar formal_l:f T_rpar       {: RESULT = makeNode(new Header(null, i, f), ileft, iright);   :}
+         | T_id:i T_lpar T_rpar                  {: RESULT = makeNode(new Header(null, i, new ArrayList<Formal>()), ileft, iright); :}
          ;
 
-formal ::= T_ref type:t id_l:ids                 {: RESULT = new Formal(true, t, ids); :}
-         | type:t id_l:ids                       {: RESULT = new Formal(false, t, ids); :}
+formal ::= T_ref:r type:t id_l:ids               {: RESULT = makeNode(new Formal(true, t, ids), rleft, rright); :}
+         | type:t id_l:ids                       {: RESULT = makeNode(new Formal(false, t, ids), tleft, tright);:}
          ;
 
-var_def ::= type:t id_l:ids                      {: RESULT = new VarDef(t, ids); :} 
+var_def ::= type:t id_l:ids                      {: RESULT = makeNode(new VarDef(t, ids), tleft, tright);       :}
           ;
 
 
 
-simple ::= T_skip                               {: RESULT = new SkipStmt();           :}
-         | atom:a T_assign expr:e               {: RESULT = new AssignStmt(a, e);     :}
-         | call:c                               {: RESULT = new CallStmt(c);          :} 
+simple ::= T_skip:s                             {: RESULT = makeNode(new SkipStmt(), sleft, sright);            :}
+         | atom:a T_assign expr:e               {: RESULT = makeNode(new AssignStmt(a, e), aleft, aright);      :}
+         | call:c                               {: RESULT = makeNode(new CallStmt(c), cleft, cright);           :}
          ;
 
 stmt ::= simple:s                               {: RESULT = s;                        :}
-       | T_exit                                 {: RESULT = new ExitStmt();           :}
-       | T_return expr:e                        {: RESULT = new ReturnStmt(e);        :}
-       | T_if expr:c T_colon stmt_l:tb elsif_t:eb T_end 
-                                                {: RESULT = new IfStmt(c, tb, eb);    :}
-       | T_for simple_l:init T_semi expr:cond T_semi simple_l:step T_colon stmt_l:body T_end
-                                                {: RESULT = new ForStmt(init, cond, step, body); :}
+       | T_exit:ex                              {: RESULT = makeNode(new ExitStmt(), exleft, exright);          :}
+       | T_return:r expr:e                      {: RESULT = makeNode(new ReturnStmt(e), rleft, rright);         :}
+       | T_if:i expr:c T_colon stmt_l:tb elsif_t:eb T_end 
+                                                {: RESULT = makeNode(new IfStmt(c, tb, eb), ileft, iright);     :}
+       | T_for:f simple_l:init T_semi expr:cond T_semi simple_l:step T_colon stmt_l:body T_end
+                                                {: RESULT = makeNode(new ForStmt(init, cond, step, body), fleft, fright); :}
        ;
 
 /* 
@@ -106,60 +114,60 @@ stmt ::= simple:s                               {: RESULT = s;                  
  * multiple 'elsif' statements. It treats every elsif as a brand new IfStmt 
  * nested completely inside the else block of the previous IfStmt.
  */
-elsif_t ::= T_elsif expr:c T_colon stmt_l:tb elsif_t:eb
-                                                {: RESULT = new IfStmt(c, tb, eb); :}
+elsif_t ::= T_elsif:ei expr:c T_colon stmt_l:tb elsif_t:eb
+                                                {: RESULT = makeNode(new IfStmt(c, tb, eb), eileft, eiright);   :}
              | T_else T_colon stmt_l:eb         {: RESULT = eb; :}
              | /* empty */                      {: RESULT = null; :}
              ;
 
-atom ::= T_id:i                                 {: RESULT = new IdExpr(i);            :}
-       | T_string_const:s                       {: RESULT = new StringConstExpr(s);   :}
-       | atom:a T_lbrac expr:e T_rbrac          {: RESULT = new ArrayAccessExpr(a, e);:}
-       | call:c                                 {: RESULT = c;                        :}
+atom ::= T_id:i                                 {: RESULT = makeNode(new IdExpr(i), ileft, iright);             :}
+       | T_string_const:s                       {: RESULT = makeNode(new StringConstExpr(s), sleft, sright);    :}
+       | atom:a T_lbrac expr:e T_rbrac          {: RESULT = makeNode(new ArrayAccessExpr(a, e), aleft, aright); :}
+       | call:c                                 {: RESULT = c;                                                  :}
        ;
 
 /* 
  * Core expressions of the language
  */
-expr ::= atom:a                                 {: RESULT = a;                        :}
-       | T_num:n                                {: RESULT = new IntConstExpr(n);      :}
-       | T_char_const:c                         {: RESULT = new CharConstExpr(c);     :}
+expr ::= atom:a                                 {: RESULT = a;                                                  :}
+       | T_num:n                                {: RESULT = makeNode(new IntConstExpr(n), nleft, nright);       :}
+       | T_char_const:c                         {: RESULT = makeNode(new CharConstExpr(c), cleft, cright);      :}
        | T_lpar expr:e T_rpar                   {: RESULT = e;                        :}
-       | T_plus expr:e                          {: RESULT = new UnaryPlusNode(e);     :}
-       | T_minus expr:e                         {: RESULT = new UnaryMinusNode(e);    :}
-       | T_not expr:e                           {: RESULT = new NotNode(e);           :}
-       | expr:e1 T_plus expr:e2                 {: RESULT = new AddNode(e1, e2);      :}
-       | expr:e1 T_minus expr:e2                {: RESULT = new SubNode(e1, e2);      :}
-       | expr:e1 T_times expr:e2                {: RESULT = new MultNode(e1, e2);     :}
-       | expr:e1 T_div expr:e2                  {: RESULT = new DivNode(e1, e2);      :}
-       | expr:e1 T_mod expr:e2                  {: RESULT = new ModNode(e1, e2);      :}
-       | expr:e1 T_eq expr:e2                   {: RESULT = new EqNode(e1, e2);       :}
-       | expr:e1 T_neq expr:e2                  {: RESULT = new NeqNode(e1, e2);      :}
-       | expr:e1 T_lt expr:e2                   {: RESULT = new LtNode(e1, e2);       :}
-       | expr:e1 T_gt expr:e2                   {: RESULT = new GtNode(e1, e2);       :}
-       | expr:e1 T_le expr:e2                   {: RESULT = new LeNode(e1, e2);       :}
-       | expr:e1 T_ge expr:e2                   {: RESULT = new GeNode(e1, e2);       :}
-       | expr:e1 T_and expr:e2                  {: RESULT = new AndNode(e1, e2);      :}
-       | expr:e1 T_or expr:e2                   {: RESULT = new OrNode(e1, e2);       :}
-       | expr:e1 T_pound expr:e2                {: RESULT = new ConsExpr(e1, e2);     :}
-       | T_true                                 {: RESULT = new BoolConstExpr(true);  :}
-       | T_false                                {: RESULT = new BoolConstExpr(false); :}
-       | T_new type:t T_lbrac expr:e T_rbrac    {: RESULT = new NewExpr(t, e);        :}
-       | T_nil                                  {: RESULT = new NilExpr();            :}
-       | T_nilq T_lpar expr:e T_rpar            {: RESULT = new NilqNode(e);          :}
-       | T_head T_lpar expr:e T_rpar            {: RESULT = new HeadExpr(e);          :}
-       | T_tail T_lpar expr:e T_rpar            {: RESULT = new TailNode(e);          :}
+       | T_plus:p expr:e                        {: RESULT = makeNode(new UnaryPlusNode(e), pleft, pright);      :}
+       | T_minus:m expr:e                       {: RESULT = makeNode(new UnaryMinusNode(e), mleft, mright);     :}
+       | T_not:nt expr:e                        {: RESULT = makeNode(new NotNode(e), ntleft, ntright);          :}
+       | expr:e1 T_plus expr:e2                 {: RESULT = makeNode(new AddNode(e1, e2), e1left, e1right);     :}
+       | expr:e1 T_minus expr:e2                {: RESULT = makeNode(new SubNode(e1, e2), e1left, e1right);     :}
+       | expr:e1 T_times expr:e2                {: RESULT = makeNode(new MultNode(e1, e2), e1left, e1right);    :}
+       | expr:e1 T_div expr:e2                  {: RESULT = makeNode(new DivNode(e1, e2), e1left, e1right);     :}
+       | expr:e1 T_mod expr:e2                  {: RESULT = makeNode(new ModNode(e1, e2), e1left, e1right);     :}
+       | expr:e1 T_eq expr:e2                   {: RESULT = makeNode(new EqNode(e1, e2), e1left, e1right);      :}
+       | expr:e1 T_neq expr:e2                  {: RESULT = makeNode(new NeqNode(e1, e2), e1left, e1right);     :}
+       | expr:e1 T_lt expr:e2                   {: RESULT = makeNode(new LtNode(e1, e2), e1left, e1right);      :}
+       | expr:e1 T_gt expr:e2                   {: RESULT = makeNode(new GtNode(e1, e2), e1left, e1right);      :}
+       | expr:e1 T_le expr:e2                   {: RESULT = makeNode(new LeNode(e1, e2), e1left, e1right);      :}
+       | expr:e1 T_ge expr:e2                   {: RESULT = makeNode(new GeNode(e1, e2), e1left, e1right);      :}
+       | expr:e1 T_and expr:e2                  {: RESULT = makeNode(new AndNode(e1, e2), e1left, e1right);     :}
+       | expr:e1 T_or expr:e2                   {: RESULT = makeNode(new OrNode(e1, e2), e1left, e1right);      :}
+       | expr:e1 T_pound expr:e2                {: RESULT = makeNode(new ConsExpr(e1, e2), e1left, e1right);    :}
+       | T_true:t                               {: RESULT = makeNode(new BoolConstExpr(true), tleft, tright);   :}
+       | T_false:f                              {: RESULT = makeNode(new BoolConstExpr(false), fleft, fright);  :}
+       | T_new:nw type:t T_lbrac expr:e T_rbrac {: RESULT = makeNode(new NewExpr(t, e), nwleft, nwright);       :}
+       | T_nil:nl                               {: RESULT = makeNode(new NilExpr(), nlleft, nlright);           :}
+       | T_nilq:nq T_lpar expr:e T_rpar         {: RESULT = makeNode(new NilqNode(e), nqleft, nqright);         :}
+       | T_head:hd T_lpar expr:e T_rpar         {: RESULT = makeNode(new HeadExpr(e), hdleft, hdright);         :}
+       | T_tail:tl T_lpar expr:e T_rpar         {: RESULT = makeNode(new TailNode(e), tlleft, tlright);         :}
        ;
 
-call ::= T_id:i T_lpar expr_l:args T_rpar       {: RESULT = new CallExpr(i, args); :}
-       | T_id:i T_lpar T_rpar                   {: RESULT = new CallExpr(i, new ArrayList<Expr>()); :}
+call ::= T_id:i T_lpar expr_l:args T_rpar       {: RESULT = makeNode(new CallExpr(i, args), ileft, iright);     :}
+       | T_id:i T_lpar T_rpar                   {: RESULT = makeNode(new CallExpr(i, new ArrayList<Expr>()), ileft, iright); :}
        ;
 
-type ::= T_int                                  {: RESULT = new IntTypeNode();        :}
-       | T_bool                                 {: RESULT = new BoolTypeNode();       :}
-       | T_char                                 {: RESULT = new CharTypeNode();       :}
-       | type:t T_lbrac T_rbrac                 {: RESULT = new ArrayTypeNode(t);     :}
-       | T_list T_lbrac type:t T_rbrac          {: RESULT = new ListTypeNode(t);      :}
+type ::= T_int:t                                {: RESULT = makeNode(new IntTypeNode(), tleft, tright);         :}
+       | T_bool:t                               {: RESULT = makeNode(new BoolTypeNode(), tleft, tright);        :}
+       | T_char:t                               {: RESULT = makeNode(new CharTypeNode(), tleft, tright);        :}
+       | type:t T_lbrac T_rbrac                 {: RESULT = makeNode(new ArrayTypeNode(t), tleft, tright);      :}
+       | T_list:l T_lbrac type:t T_rbrac        {: RESULT = makeNode(new ListTypeNode(t), lleft, lright);       :}
        ;
 
 /* Left Recursive Lists*/

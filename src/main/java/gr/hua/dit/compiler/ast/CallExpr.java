@@ -33,7 +33,7 @@ public class CallExpr extends Expr {
         SymbolEntry entry = tbl.lookupRec(id);
         
         if (entry == null || entry.getKind() != EntryKind.FUNCTION) {
-            throw new SemanticException("Undeclared function: " + id);
+            throw new SemanticException("Undeclared function: " + id, this);
         }
 
         FuncType fType = (FuncType) entry.getType();

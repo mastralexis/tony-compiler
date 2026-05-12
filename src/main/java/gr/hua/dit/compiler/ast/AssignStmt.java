@@ -38,8 +38,8 @@ public class AssignStmt extends Stmt {
     public void sem(SymbolTable tbl) throws SemanticException {
         if (var != null) var.sem(tbl);
         if (e != null) e.sem(tbl);
-        if (!var.isLValue()) throw new SemanticException("Variable must be after left of :=");
-        if (!var.getType().equals(e.getType())) throw new SemanticException("Variable and the expression must be of the same type");
+        if (!var.isLValue()) throw new SemanticException("Variable must be after left of :=", this);
+        if (!var.getType().equals(e.getType())) throw new SemanticException("Variable and the expression must be of the same type", this);
         if (var.isStringConstant()) throw new SemanticException("Cannot assign a value to an element of a constant string");
     }
 }
