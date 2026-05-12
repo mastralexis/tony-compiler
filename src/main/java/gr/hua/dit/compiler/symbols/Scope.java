@@ -17,4 +17,8 @@ public class Scope {
     public void addEntry(String sym, SymbolEntry entry) {
         locals.put(sym, entry);
     }
+
+    public Map<String, SymbolEntry> getLocals() {
+        return locals;
+    }
 }

@@ -29,7 +29,7 @@ public class FuncDecl extends ASTNode {
     @Override
     public void sem(SymbolTable tbl) throws SemanticException {
         if (header != null) {
-            header.sem(tbl);
+            header.declareFunction(tbl, false);
         }
     }
 }

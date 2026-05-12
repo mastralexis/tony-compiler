@@ -7,12 +7,14 @@ public class SymbolEntry {
     private Type type;
     private EntryKind kind;
     private boolean isRef;
+    private boolean isDefined;
 
     public SymbolEntry(String name, Type type, EntryKind kind) {
         this.name = name;
         this.type = type;
         this.kind = kind;
         this.isRef = false;
+        this.isDefined = false;
     }
 
     public SymbolEntry(String name, Type type, boolean isRef) {
@@ -20,21 +22,13 @@ public class SymbolEntry {
         this.type = type;
         this.kind = EntryKind.PARAMETER;
         this.isRef = isRef;
+        this.isDefined = false;
     }
 
-    public boolean isRef() {
-        return isRef;
-    }
-
-    public EntryKind getKind() {
-        return kind;
-    }
-
-    public Type getType() {
-        return type;
-    }
-
-    public String getName() {
-        return name;
-    }
+    public boolean isRef() { return isRef; }
+    public EntryKind getKind() { return kind; }
+    public Type getType() { return type; }
+    public String getName() { return name; }
+    public boolean isDefined() { return isDefined; }
+    public void setDefined(boolean defined) { this.isDefined = defined; }
 }

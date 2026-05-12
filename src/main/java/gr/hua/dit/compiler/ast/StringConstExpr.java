@@ -29,4 +29,9 @@ public class StringConstExpr extends Expr {
     public void sem(SymbolTable tbl) throws SemanticException {
         this.type = new ArrayType(BasicType.Char);
     }
+
+    @Override
+    public boolean isStringConstant() {
+        return true;
+    }
 }

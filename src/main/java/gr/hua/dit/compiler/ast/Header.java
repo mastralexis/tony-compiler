@@ -27,9 +27,7 @@ public class Header extends ASTNode {
     public String getName() { return name; }
     public List<Formal> getFormals() { return formals; }
 
-
-    @Override
-    public void sem(SymbolTable tbl) throws SemanticException {
+    public void declareFunction(SymbolTable tbl, boolean isDefinition) throws SemanticException {
         Type retType = (returnType != null) ? returnType.getType() : null;
 
         List<Type> paramTypes = new ArrayList<>();
@@ -46,7 +44,7 @@ public class Header extends ASTNode {
         }
 
         FuncType funcType = new FuncType(paramTypes, retType, paramRefs);
-        tbl.addFunction(name, funcType);
+        tbl.addFunction(name, funcType, isDefinition);
     }
 
     /**

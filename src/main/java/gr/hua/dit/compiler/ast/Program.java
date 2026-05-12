@@ -28,9 +28,19 @@ public class Program extends ASTNode {
 
     @Override
     public void sem(SymbolTable tbl) throws SemanticException {
-        if (mainFunction != null) 
-            mainFunction.sem(tbl);
-        else 
+        if (mainFunction == null) 
             throw new SemanticException("Program must have a main function");
+
+        Header h = mainFunction.getHeader();
+        if (h != null) {
+            if (h.getReturnType() != null) {
+                throw new SemanticException("The main program must not return a result");
+            }
+            if (h.getFormals() != null && !h.getFormals().isEmpty()) {
+                throw new SemanticException("The main program must not accept parameters");
+            }
+        }
+
+        mainFunction.sem(tbl);
     }
 }

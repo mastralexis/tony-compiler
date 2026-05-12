@@ -34,4 +34,12 @@ public abstract class Expr extends ASTNode {
     public boolean isLValue() {
         return false;
     }
+
+    /**
+     * To check if this expr evaluates to a string constant
+     * @return false
+     */
+    public boolean isStringConstant() {
+        return false;
+    }
 }

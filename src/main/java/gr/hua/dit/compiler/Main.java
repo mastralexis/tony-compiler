@@ -4,6 +4,7 @@ import gr.hua.dit.compiler.ast.Program;
 import gr.hua.dit.compiler.errors.SemanticException;
 import gr.hua.dit.compiler.symbols.SymbolTable;
 import gr.hua.dit.compiler.utils.ASTPrinter;
+import gr.hua.dit.compiler.utils.SymbolTablePrinter;
 import gr.hua.dit.compiler.utils.TokenPrinter;
 import java_cup.runtime.Symbol;
 
@@ -12,8 +13,9 @@ import java.io.*;
 /**
  * Compiler entry point
  * It handles basic command-line arguments for
- *      1. Printing Tokens: -printTokens
- *      2. Printing a basic AST representation: -printAST
+ *      1. -printTokens: Printing Tokens
+ *      2. -printAST: Printing a basic AST representation
+ *      3. -printSymbols: Prints the Symbol Table after Semantic Analysis
  */
 public class Main {
 
@@ -25,6 +27,7 @@ public class Main {
 
         boolean printTokens = false;
         boolean printAST = false;
+        boolean printSymbols = false;
         String fileName = null;
 
         // parse the args
@@ -33,6 +36,10 @@ public class Main {
                 printTokens = true;
             } else if (arg.equals("-printAST")) {
                 printAST = true;
+            } else if (arg.equals("-printSymbols")) {
+                printSymbols = true;
+            } else if (arg.startsWith("-")) {
+                System.err.println("Warning: Unknown flag " + arg);
             } else {
                 fileName = arg; // assuming the last arg is the file
             }
@@ -54,18 +61,27 @@ public class Main {
 
             if (printTokens) {
                 TokenPrinter.printTokens(l);
-            } else {
-                System.out.println("Compiling file: " + fileName);
-                Parser p = new Parser(l);
-                Symbol result = p.parse();
-                Program program = (Program) result.value;
-                if (printAST) ASTPrinter.print(program);
-
-                System.out.println("Semantic Analysis");
-                SymbolTable symbolTable = new SymbolTable();
-                program.sem(symbolTable);
-                System.out.println("Compilation completed");
+                return;
             }
+
+            System.out.println("Compiling file: " + fileName);
+            Parser p = new Parser(l);
+            Symbol result = p.parse();
+            Program program = (Program) result.value;
+
+            if (printAST) ASTPrinter.print(program);
+
+            System.out.println("Semantic Analysis");
+            SymbolTable symbolTable = new SymbolTable();
+            program.sem(symbolTable);
+
+            if (printSymbols) {
+                System.out.println("SYMBOL TABLE");
+                SymbolTablePrinter.print(symbolTable);
+            }
+
+            System.out.println("Compilation completed");
+            
         } catch (FileNotFoundException e) {
             System.err.println("Error: File not found: " + fileName);
             System.exit(1);

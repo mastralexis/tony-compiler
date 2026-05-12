@@ -41,4 +41,15 @@ public class ArrayAccessExpr extends Expr {
         if (array != null) array.print(indent + "  ");
         if (index != null) index.print(indent + "  ");
     }
+
+
+    @Override
+    public boolean isLValue() {
+        return true;
+    }
+
+    @Override
+    public boolean isStringConstant() {
+        return array != null && array.isStringConstant();
+    }
 }

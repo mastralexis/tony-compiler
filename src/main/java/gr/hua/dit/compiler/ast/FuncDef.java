@@ -23,10 +23,14 @@ public class FuncDef extends ASTNode {
         this.statements = statements;
     }
 
+    public Header getHeader() {
+        return header;
+    }
+
     @Override
     public void sem(SymbolTable tbl) throws SemanticException {
 
-        if (header != null) header.sem(tbl);
+        if (header != null) header.declareFunction(tbl, true);
 
         tbl.openScope();
 

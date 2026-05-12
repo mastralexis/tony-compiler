@@ -29,7 +29,7 @@ To compile and generate the JAR file run:
 mvn clean package
 ```
 
-## Execution 
+## Execution
 ### Lexical Analysis
 To test the lexer:
 ```bash
@@ -40,6 +40,10 @@ java -jar target/compiler-0.0.2.jar -printTokens <path_to_tony_file>
 To test the parser:
 ```bash
 java -jar target/compiler-0.0.2.jar -printAST <path_to_tony_file>
+```
+### Semantic Analysis
+```bash
+java -jar target/compiler-0.0.2.jar -printSymbols <path_to_tony_file>
 ```
 
 ---
