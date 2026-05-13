@@ -23,6 +23,6 @@ public class ListType extends Type {
 
     @Override
     public String toString() {
-        return "list[" + baseType.toString() + "]";
+        return "list[" + (baseType != null ? baseType.toString() : "null") + "]";
     }
 }

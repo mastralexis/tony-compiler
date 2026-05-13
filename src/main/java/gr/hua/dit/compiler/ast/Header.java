@@ -32,10 +32,6 @@ public class Header extends ASTNode {
     public void declareFunction(SymbolTable tbl, boolean isDefinition) throws SemanticException {
         Type retType = (returnType != null) ? returnType.getType() : null;
 
-        if (retType != null && !(retType instanceof BasicType)) {
-            throw new SemanticException("Function (" + name + ") cannot return complex types. Return type must be basic type or void");
-        }
-
         List<Type> paramTypes = new ArrayList<>();
         List<Boolean> paramRefs = new ArrayList<>();
         if (formals != null) {
