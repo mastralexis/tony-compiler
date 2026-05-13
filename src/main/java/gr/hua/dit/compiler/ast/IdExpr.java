@@ -1,6 +1,7 @@
 package gr.hua.dit.compiler.ast;
 
 import gr.hua.dit.compiler.errors.SemanticException;
+import gr.hua.dit.compiler.symbols.EntryKind;
 import gr.hua.dit.compiler.symbols.SymbolEntry;
 import gr.hua.dit.compiler.symbols.SymbolTable;
 
@@ -30,6 +31,10 @@ public class IdExpr extends Expr {
         SymbolEntry entry = tbl.lookupRec(name);
 
         if (entry != null) {
+            if (entry.getKind() == EntryKind.FUNCTION) {
+                throw new SemanticException("Identifier '" + name + "' refers to a function and cannot be used as a variable or expression.", this);
+            }
+            
             this.type = entry.getType();
         } else {
             throw new SemanticException("Undeclared id: " + name, this);

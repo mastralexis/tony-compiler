@@ -31,4 +31,10 @@ public class SymbolEntry {
     public String getName() { return name; }
     public boolean isDefined() { return isDefined; }
     public void setDefined(boolean defined) { this.isDefined = defined; }
+
+    @Override
+    public String toString() {
+        String ref = isRef ? "[ref]" : "";
+        return String.format("[%-9s] : %s%s", kind, type != null ? type : "void", ref);
+    }
 }

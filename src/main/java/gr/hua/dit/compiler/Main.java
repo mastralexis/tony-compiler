@@ -19,6 +19,8 @@ import java.io.*;
  */
 public class Main {
 
+    public static boolean printSymbols = false; // so FuncDef can access it
+
     public static void main(String[] args) {
         if (args.length == 0) {
             System.err.println("Usage: java -jar compiler-0.0.2.jar [-printTokens] [-printAST] <input_file.tony>");
@@ -27,7 +29,6 @@ public class Main {
 
         boolean printTokens = false;
         boolean printAST = false;
-        boolean printSymbols = false;
         String fileName = null;
 
         // parse the args

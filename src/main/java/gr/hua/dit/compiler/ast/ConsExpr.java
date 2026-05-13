@@ -31,11 +31,16 @@ public class ConsExpr extends Expr {
         }
 
         Type baseTypeOfList = ((ListType) e2.getType()).getBaseType();
+        Type e1Type = e1.getType();
+
+        if (e1Type == null) {
+            throw new SemanticException("Cannot add a void expression to a list.", this);
+        }
 
         if (baseTypeOfList != null && !e1.getType().equals(baseTypeOfList)) 
             throw new SemanticException("item to be added to the list must be of the same type");
 
-        this.type = new ListType(e1.getType());
+        this.type = new ListType(e1Type);
     }
 
     /**

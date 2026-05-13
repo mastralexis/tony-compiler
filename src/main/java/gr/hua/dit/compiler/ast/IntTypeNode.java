@@ -13,6 +13,6 @@ public class IntTypeNode extends TypeNode {
 
     @Override
     public void print(String indent) {
-        System.out.print(indent+"int");
+        System.out.print(indent + "int");
     }
 }

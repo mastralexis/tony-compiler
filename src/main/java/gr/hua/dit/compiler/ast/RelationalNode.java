@@ -27,12 +27,16 @@ public abstract class RelationalNode extends Expr {
         Type t1 = e1.getType();
         Type t2 = e2.getType();
 
+        if (t1 == null || t2 == null) {
+            throw new SemanticException("Cannot compare void expressions.");
+        }
+
         if (!t1.equals(t2)) {
-            throw new TypeException("Type mismatch in comparison: " + t1 + " != " + t2);
+            throw new TypeException("Type mismatch in comparison: " + t1 + " != " + t2, this);
         }
 
         if (!(t1 instanceof BasicType)) {
-            throw new TypeException("Comparisons are only allowed on basic types, got: " + t1);
+            throw new TypeException("Comparisons are only allowed on basic types, got: " + t1, this);
         }
 
         this.type = BasicType.Bool;

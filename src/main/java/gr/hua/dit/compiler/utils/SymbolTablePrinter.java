@@ -29,7 +29,7 @@ public class SymbolTablePrinter {
         for (Map.Entry<String, SymbolEntry> mapEntry : locals.entrySet()) {
             String name = mapEntry.getKey();
             SymbolEntry entry = mapEntry.getValue();
-            System.out.println(indent + name + " -> " + entry.toString());
+            System.out.printf("%s  %-15s -> %s\n", indent, name, entry.toString());
         }
     }
 }

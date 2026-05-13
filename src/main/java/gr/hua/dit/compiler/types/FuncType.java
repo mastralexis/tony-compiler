@@ -44,5 +44,20 @@ public class FuncType extends Type {
     public List<Type> getArgs() { return args; }
     public Type getResult() { return res; }
     public List<Boolean> getRefs() { return refs; }
+    
+    @Override
+    public String toString() {
+        StringBuilder sb = new StringBuilder();
+        sb.append("(");
+        if (args != null) {
+            for (int i = 0; i < args.size(); i++) {
+                sb.append(args.get(i).toString());
+                if (i < args.size() - 1) sb.append(", ");
+            }
+        }
+        sb.append(") -> ");
+        sb.append(res != null ? res.toString() : "void");
+        return sb.toString();
+    }
 }
 

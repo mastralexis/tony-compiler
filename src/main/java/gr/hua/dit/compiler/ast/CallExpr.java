@@ -49,13 +49,23 @@ public class CallExpr extends Expr {
         for (int i = 0; i < args.size(); i++) {
             Expr arg = args.get(i);
             arg.sem(tbl);
+            Type argType = arg.getType();
 
-            if (!arg.getType().equals(expectedTypes.get(i))) {
+            if (argType == null) {
+                throw new SemanticException("Argument " + (i + 1) + " of function " + id + " evaluates to void, expected " + expectedTypes.get(i));
+            }
+
+            if (!argType.equals(expectedTypes.get(i))) {
                 throw new SemanticException("Type mismatch in argument " + (i + 1) + " of function " + id);
             }
 
-            if (expectedRefs.get(i) && !arg.isLValue()) {
-                throw new SemanticException("Argument " + (i + 1) + " of function " + id + " is passed by reference and must be an L-Value (like a variable or array).");
+            if (expectedRefs.get(i)) {
+                if (!arg.isLValue()) {
+                    throw new SemanticException("Argument " + (i + 1) + " of function " + id + " is passed by reference and must be an L-Value.");
+                }
+                if (arg.isStringConstant()) {
+                    throw new SemanticException("Argument " + (i + 1) + " of function " + id + " is passed by reference but refers to a constant string, which is immutable.");
+                }
             }
         }
 

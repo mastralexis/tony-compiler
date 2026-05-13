@@ -5,6 +5,7 @@ import java.util.List;
 import gr.hua.dit.compiler.errors.SemanticException;
 import gr.hua.dit.compiler.symbols.SymbolTable;
 import gr.hua.dit.compiler.types.Type;
+import gr.hua.dit.compiler.utils.SymbolTablePrinter;
 
 /**
  * Represents a function definition in the AST
@@ -73,6 +74,14 @@ public class FuncDef extends ASTNode {
                     ") declares a return type but does not guarantee a return statement on all execution paths");
             }
         }
+
+        if (gr.hua.dit.compiler.Main.printSymbols) {
+            String funcName = (header != null) ? header.getName() : "main";
+            System.out.println("Symbol table of function: " + funcName);
+            SymbolTablePrinter.print(tbl);
+        }
+
+        tbl.checkUnresolvedFuntions();
 
         tbl.closeScope();
     }

@@ -5,6 +5,8 @@ import java.util.List;
 
 import gr.hua.dit.compiler.errors.SemanticException;
 import gr.hua.dit.compiler.symbols.SymbolTable;
+import gr.hua.dit.compiler.types.ArrayType;
+import gr.hua.dit.compiler.types.BasicType;
 import gr.hua.dit.compiler.types.FuncType;
 import gr.hua.dit.compiler.types.Type;
 
@@ -30,6 +32,10 @@ public class Header extends ASTNode {
     public void declareFunction(SymbolTable tbl, boolean isDefinition) throws SemanticException {
         Type retType = (returnType != null) ? returnType.getType() : null;
 
+        if (retType != null && !(retType instanceof BasicType)) {
+            throw new SemanticException("Function (" + name + ") cannot return complex types. Return type must be basic type or void");
+        }
+
         List<Type> paramTypes = new ArrayList<>();
         List<Boolean> paramRefs = new ArrayList<>();
         if (formals != null) {
@@ -37,7 +43,8 @@ public class Header extends ASTNode {
                 if (formal.getNames() != null) {
                     for (int i = 0; i < formal.getNames().size(); i++) {
                         paramTypes.add(formal.getType());
-                        paramRefs.add(formal.isReference());
+                        boolean isRef = formal.isReference();
+                        paramRefs.add(isRef);
                     }
                 }
             }

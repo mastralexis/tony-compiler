@@ -36,8 +36,13 @@ public class ReturnStmt extends Stmt {
 
         if (e != null) {
             e.sem(tbl);
-            if (!e.getType().equals(expectedType)) {
-                throw new SemanticException("Return type mismatch. Expected " + expectedType + " but got " + e.getType());
+            Type exprType = e.getType();
+            
+            if (exprType == null) {
+                throw new SemanticException("Cannot return a void expression.");
+            }
+            if (!exprType.equals(expectedType)) {
+                throw new SemanticException("Return type mismatch. Expected " + expectedType + " but got " + exprType);
             }
         }
     }

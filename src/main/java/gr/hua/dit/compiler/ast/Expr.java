@@ -22,8 +22,14 @@ public abstract class Expr extends ASTNode {
      */
     public void typeCheck(SymbolTable tbl, Type expectedType) throws SemanticException {
         this.sem(tbl);  
+        Type actualType = this.getType();
+
+        if (actualType == null) {
+            throw new SemanticException("Expected expression of type " + expectedType + ", but got void", this);
+        }
+
         if (!this.getType().equals(expectedType)) {
-            throw new SemanticException("Different types: Expected " + expectedType + " and got " + this.getType());
+            throw new SemanticException("Different types: Expected " + expectedType + " and got " + this.getType(), this);
         }
     }
 

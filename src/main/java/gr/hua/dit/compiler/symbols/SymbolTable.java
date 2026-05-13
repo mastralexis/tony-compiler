@@ -137,8 +137,8 @@ public class SymbolTable {
      * Check if functions were declared but not defined
      */
     public void checkUnresolvedFuntions() throws SemanticException {
-        Scope globalScope = scopes.getLast();
-        for (SymbolEntry entry : globalScope.getLocals().values()) {
+        Scope currentScope = scopes.getFirst();
+        for (SymbolEntry entry : currentScope.getLocals().values()) {
             if (entry.getKind() == EntryKind.FUNCTION && !entry.isDefined()) {
                 throw new SemanticException("Function (" + entry.getName() + ") was declared but never defined.");
             }

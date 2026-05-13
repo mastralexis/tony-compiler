@@ -8,7 +8,7 @@ import gr.hua.dit.compiler.types.BasicType;
 public class BoolTypeNode extends TypeNode {
 
     public BoolTypeNode() {
-        this.type = BasicType.Int;
+        this.type = BasicType.Bool;
     }
 
     @Override

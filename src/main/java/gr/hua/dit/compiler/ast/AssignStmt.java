@@ -2,6 +2,7 @@ package gr.hua.dit.compiler.ast;
 
 import gr.hua.dit.compiler.errors.SemanticException;
 import gr.hua.dit.compiler.symbols.SymbolTable;
+import gr.hua.dit.compiler.types.Type;
 
 /**
  * Represents an assignment statement node in the AST
@@ -38,8 +39,15 @@ public class AssignStmt extends Stmt {
     public void sem(SymbolTable tbl) throws SemanticException {
         if (var != null) var.sem(tbl);
         if (e != null) e.sem(tbl);
-        if (!var.isLValue()) throw new SemanticException("Variable must be after left of :=", this);
-        if (!var.getType().equals(e.getType())) throw new SemanticException("Variable and the expression must be of the same type", this);
-        if (var.isStringConstant()) throw new SemanticException("Cannot assign a value to an element of a constant string");
+        
+        if (!var.isLValue()) throw new SemanticException("Variable must be after :=", this);
+        if (var.isStringConstant()) throw new SemanticException("Cannot assign a value to an element of a constant string", this);
+
+        Type varType = var.getType();
+        Type eType = e.getType();
+
+        if (varType == null || eType == null || !varType.equals(eType)) {
+             throw new SemanticException("Variable and the expression must be of the same type", this);
+        }
     }
 }
