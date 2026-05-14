@@ -20,6 +20,14 @@ public class ReturnStmt extends Stmt {
         this.e = e;
     }
 
+    /**
+     * Does semantic analysis on a return statement
+     * It ensures that the return statement is used within a function scope, 
+     * matches the expected return type of the enclosing function, and correctly 
+     * handles void returns versus value returns
+     * @param tbl The symbol table of the current scope
+     * @throws SemanticException If used outside a function, returning a value in a void function, or type mismatch
+     */
     @Override
     public void sem(SymbolTable tbl) throws SemanticException {
         SymbolEntry expectedRet = tbl.lookupRec("@return_type");
@@ -44,6 +52,8 @@ public class ReturnStmt extends Stmt {
             if (!exprType.equals(expectedType)) {
                 throw new SemanticException("Return type mismatch. Expected " + expectedType + " but got " + exprType);
             }
+        } else {
+            throw new SemanticException("Missing return value The function expects to return a value of type " + expectedType);
         }
     }
 

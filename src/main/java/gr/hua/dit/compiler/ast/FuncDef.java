@@ -28,9 +28,16 @@ public class FuncDef extends ASTNode {
         return header;
     }
 
+    /**
+     * Does semantic analysis on the function definition
+     * It opens a new scope, registering parameters and local definitions
+     * Analysis the functions's statements and ensures that functions with a declared type
+     * have a return statement
+     * @param tbl The Symbol table to manage the function's local scope
+     * @throws SemanticException If there are conflicting definitions or if a return is not guaranteed
+     */
     @Override
     public void sem(SymbolTable tbl) throws SemanticException {
-
         if (header != null) header.declareFunction(tbl, true);
 
         tbl.openScope();

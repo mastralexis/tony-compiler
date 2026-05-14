@@ -26,6 +26,14 @@ public class Program extends ASTNode {
         }
     }
 
+    /**
+     * Does semantic analysis on the root of the program
+     * It verifies that the main function exists and does not return anything
+     * and doesnt accept any parameters.
+     * Also invokes the semnantic analysis for the main function
+     * @param tbl The global symbol table
+     * @throws SemanticException If the main function is missing, has a return type or has parameters
+     */
     @Override
     public void sem(SymbolTable tbl) throws SemanticException {
         if (mainFunction == null) 

@@ -46,6 +46,13 @@ public class IfStmt extends Stmt {
         }
     }
 
+    /**
+     * Does semantic analysis on an if-statement
+     * Evaluates the condition to ensure it is of boolean type and recursively
+     * performs semantic analysis on the "then" block and any "else/elsif" blocks
+     * @param tbl The symbol table of the current scope
+     * @throws SemanticException If the condition is not a boolean or if any child statement has semantic errors
+     */
     @Override
     public void sem(SymbolTable tbl) throws SemanticException {
         if (c != null) c.typeCheck(tbl, BasicType.Bool);

@@ -19,12 +19,18 @@ public class CallStmt extends Stmt {
         this.call = call;
     }
 
+    /**
+     * Semantic analysis on this standalone function call statement
+     * Validates the call and ensures the function does NOT return a value
+     * @param tbl The symbol table of the current scope.
+     * @throws SemanticException If the call is invalid or the function returns a value
+     */
     @Override
     public void sem(SymbolTable tbl) throws SemanticException {
         if (call != null) {
             call.validateCall(tbl);
             if (call.getType() != null) {
-                throw new SemanticException("Function calls used as standalone statements must not return a value.");
+                throw new SemanticException("Function calls used as standalone statements must not return a value", this);
             }
         }
     }

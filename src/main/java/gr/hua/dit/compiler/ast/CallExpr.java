@@ -30,8 +30,11 @@ public class CallExpr extends Expr {
 
     
     /**
-     * Validates function existence and all arguments. 
-     * Shared by both CallExpr and CallStmt.
+     * Validates the function call by checking if the function is declared
+     * and ensures that the parameters
+     * provided arguments match the function's signature
+     * @param tbl The symbol table to look up the function and argument types
+     * @throws SemanticException If the function is undeclared or if there is a mismatch in arguments.
      */
     public void validateCall(SymbolTable tbl) throws SemanticException {
         SymbolEntry entry = tbl.lookupRec(id);
@@ -78,6 +81,12 @@ public class CallExpr extends Expr {
     }
 
 
+    /**
+     * Semantic analysis on this function call expression
+     * Validates the call and ensures the function returns a value
+     * @param tbl The symbol table of the current scope
+     * @throws SemanticException If the call is invalid or the function is void
+     */
     @Override
     public void sem(SymbolTable tbl) throws SemanticException {
         validateCall(tbl);

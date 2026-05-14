@@ -22,6 +22,15 @@ public class ArrayAccessExpr extends Expr {
         this.index = index;
     }
 
+    /**
+     * Does semantic analysis on an array access expression
+     * Verifies that the target expression evaluates to an ArrayType and that 
+     * the index expression evaluates to an int
+     * Sets the type to the array's base type
+     * @param tbl The symbol table of the current scope
+     * @throws SemanticException If the target is not an array or the index is not an int
+     */
+    @Override
     public void sem(SymbolTable tbl) throws SemanticException {
         array.sem(tbl);
         index.typeCheck(tbl, BasicType.Int);

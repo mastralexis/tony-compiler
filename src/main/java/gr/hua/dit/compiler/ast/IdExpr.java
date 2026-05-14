@@ -26,6 +26,14 @@ public class IdExpr extends Expr {
         System.out.println(indent + name);
     }
 
+    /**
+     * Semantic analysis on an identifier expression
+     * Looks up the identifier in the symbol table across scopes 
+     * and ensures it resolves to a valid variable or parameter
+     * Assigns the resolved type to this expression
+     * @param tbl The symbol table of the current scope
+     * @throws SemanticException If the identifier is undeclared or refers to a function
+     */
     @Override
     public void sem(SymbolTable tbl) throws SemanticException {
         SymbolEntry entry = tbl.lookupRec(name);
@@ -34,7 +42,6 @@ public class IdExpr extends Expr {
             if (entry.getKind() == EntryKind.FUNCTION) {
                 throw new SemanticException("Identifier '" + name + "' refers to a function and cannot be used as a variable or expression.", this);
             }
-            
             this.type = entry.getType();
         } else {
             throw new SemanticException("Undeclared id: " + name, this);
