@@ -26,8 +26,10 @@ public class HeadExpr extends Expr {
      */
     public void sem(SymbolTable tbl) throws SemanticException {
         e.sem(tbl);
-        if (!(e.getType() instanceof ListType)) throw new SemanticException("head operator requires a list");
-        if (((ListType)e.getType()).getBaseType() == null) throw new SemanticException("head operator must not be called on an empty list");
+        if (!(e.getType() instanceof ListType)) 
+            throw new SemanticException("head operator requires a list", this);
+        if (((ListType)e.getType()).getBaseType() == null) 
+            throw new SemanticException("head operator must not be called on an empty list", this);
         this.type = ((ListType) e.getType()).getBaseType();
     }
 

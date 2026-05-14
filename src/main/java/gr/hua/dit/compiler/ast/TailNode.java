@@ -28,8 +28,13 @@ public class TailNode extends Expr {
     @Override
     public void sem(SymbolTable tbl) throws SemanticException {
         e.sem(tbl);
-        if (!(e.getType() instanceof ListType)) throw new SemanticException("tail operator requires a list");
-        if (((ListType) e.getType()).getBaseType() == null) throw new SemanticException("tail operator must not be called on an empty list");
+
+        if (!(e.getType() instanceof ListType)) 
+            throw new SemanticException("tail operator requires a list", this);
+
+        if (((ListType) e.getType()).getBaseType() == null) 
+            throw new SemanticException("tail operator must not be called on an empty list", this);
+
         this.type = e.getType();
     }
 

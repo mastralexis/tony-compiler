@@ -34,7 +34,7 @@ public class ConsExpr extends Expr {
         e2.sem(tbl);
 
         if (!(e2.getType() instanceof ListType)) {
-            throw new SemanticException("Right of # must be a list");
+            throw new SemanticException("Right of # must be a list", this);
         }
 
         Type baseTypeOfList = ((ListType) e2.getType()).getBaseType();
@@ -45,7 +45,7 @@ public class ConsExpr extends Expr {
         }
 
         if (baseTypeOfList != null && !e1.getType().equals(baseTypeOfList)) 
-            throw new SemanticException("item to be added to the list must be of the same type");
+            throw new SemanticException("item to be added to the list must be of the same type", this);
 
         this.type = new ListType(e1Type);
     }
