@@ -28,8 +28,12 @@ public class CallExpr extends Expr {
         this.args = args;
     }
 
-    @Override
-    public void sem(SymbolTable tbl) throws SemanticException {
+    
+    /**
+     * Validates function existence and all arguments. 
+     * Shared by both CallExpr and CallStmt.
+     */
+    public void validateCall(SymbolTable tbl) throws SemanticException {
         SymbolEntry entry = tbl.lookupRec(id);
         
         if (entry == null || entry.getKind() != EntryKind.FUNCTION) {
@@ -69,7 +73,17 @@ public class CallExpr extends Expr {
             }
         }
 
-        this.type = fType.getResult();
+        // Just assign the type, do not enforce void/non-void here
+        this.type = fType.getResult(); 
+    }
+
+
+    @Override
+    public void sem(SymbolTable tbl) throws SemanticException {
+        validateCall(tbl);
+        if (this.type == null) {
+            throw new SemanticException("Procedure (" + id + ") does not return a value and cannot be used as an expression.");
+        }
     }
 
     /**

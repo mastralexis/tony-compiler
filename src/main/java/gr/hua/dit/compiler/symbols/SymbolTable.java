@@ -14,6 +14,7 @@ import java.util.LinkedList;
 public class SymbolTable {
 
     private Deque<Scope> scopes;
+    private boolean printSymbols = false;
 
     public SymbolTable() {
         scopes = new LinkedList<>();
@@ -27,6 +28,14 @@ public class SymbolTable {
      */
     public Deque<Scope> getScopes() {
         return scopes;
+    }
+
+    public boolean isPrintSymbols() {
+        return printSymbols;
+    }
+
+    public void setPrintSymbols(boolean printSymbols) {
+        this.printSymbols = printSymbols;
     }
 
     /**

@@ -75,7 +75,7 @@ public class FuncDef extends ASTNode {
             }
         }
 
-        if (gr.hua.dit.compiler.Main.printSymbols) {
+        if (tbl.isPrintSymbols()) {
             String funcName = (header != null) ? header.getName() : "main";
             System.out.println("Symbol table of function: " + funcName);
             SymbolTablePrinter.print(tbl);

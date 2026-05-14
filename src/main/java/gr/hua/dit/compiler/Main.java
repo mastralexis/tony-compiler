@@ -4,6 +4,7 @@ import gr.hua.dit.compiler.ast.Program;
 import gr.hua.dit.compiler.errors.SemanticException;
 import gr.hua.dit.compiler.symbols.SymbolTable;
 import gr.hua.dit.compiler.utils.ASTPrinter;
+import gr.hua.dit.compiler.utils.ArgumentParser;
 import gr.hua.dit.compiler.utils.SymbolTablePrinter;
 import gr.hua.dit.compiler.utils.TokenPrinter;
 import java_cup.runtime.Symbol;
@@ -22,45 +23,16 @@ public class Main {
     public static boolean printSymbols = false; // so FuncDef can access it
 
     public static void main(String[] args) {
-        if (args.length == 0) {
-            System.err.println("Usage: java -jar compiler-0.0.2.jar [-printTokens] [-printAST] <input_file.tony>");
-            System.exit(1);
-        }
+        ArgumentParser argParser = new ArgumentParser(args);
 
-        boolean printTokens = false;
-        boolean printAST = false;
-        String fileName = null;
-
-        // parse the args
-        for (String arg : args) {
-            if (arg.equals("-printTokens")) {
-                printTokens = true;
-            } else if (arg.equals("-printAST")) {
-                printAST = true;
-            } else if (arg.equals("-printSymbols")) {
-                printSymbols = true;
-            } else if (arg.startsWith("-")) {
-                System.err.println("Warning: Unknown flag " + arg);
-            } else {
-                fileName = arg; // assuming the last arg is the file
-            }
-        }
-
-        if (fileName == null) {
-            System.err.println("Error: No input file specified.");
-            System.exit(1);
-        }
-
-        if (!fileName.endsWith(".tony")) { 
-            System.err.println("Error: Expected .tony file.");
-            System.exit(1);
-        }
+        printSymbols = argParser.isPrintSymbols();
+        String fileName = argParser.getFileName();
 
         try {
             Reader reader = new FileReader(fileName);
             Lexer l = new Lexer(reader);
 
-            if (printTokens) {
+            if (argParser.isPrintTokens()) {
                 TokenPrinter.printTokens(l);
                 return;
             }
@@ -70,14 +42,15 @@ public class Main {
             Symbol result = p.parse();
             Program program = (Program) result.value;
 
-            if (printAST) ASTPrinter.print(program);
+            if (argParser.isPrintAST()) ASTPrinter.print(program);
 
             System.out.println("Semantic Analysis");
             SymbolTable symbolTable = new SymbolTable();
+            symbolTable.setPrintSymbols(printSymbols);
             program.sem(symbolTable);
 
             if (printSymbols) {
-                System.out.println("SYMBOL TABLE");
+                System.out.println("GLOBAL SYMBOL TABLE");
                 SymbolTablePrinter.print(symbolTable);
             }
 

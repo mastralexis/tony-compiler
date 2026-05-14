@@ -22,11 +22,9 @@ public class CallStmt extends Stmt {
     @Override
     public void sem(SymbolTable tbl) throws SemanticException {
         if (call != null) {
-            if (call != null) {
-                call.sem(tbl);
-                if (call.getType() != null) {
-                    throw new SemanticException("Funtion calls used as standalone statements must not return a value.");
-                }
+            call.validateCall(tbl);
+            if (call.getType() != null) {
+                throw new SemanticException("Function calls used as standalone statements must not return a value.");
             }
         }
     }
