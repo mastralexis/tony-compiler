@@ -22,6 +22,14 @@ public class NewExpr extends Expr {
         this.e = e;
     }
 
+    /**
+     * Semantic analysis
+     * Ensures that the specified base type is valid and that the size expression 
+     * evaluates strictly to an int. Sets the resulting type to an array of the specified type
+     * @param tbl The symbol table of the current scope
+     * @throws SemanticException If the size expression does not evaluate to an int
+     */
+    @Override
     public void sem(SymbolTable tbl) throws SemanticException {
         e.typeCheck(tbl, BasicType.Int);
         if (e instanceof IntConstExpr) {

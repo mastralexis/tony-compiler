@@ -22,6 +22,7 @@ public class FuncDef extends ASTNode {
         this.header = header;
         this.localDefs = localDefs;
         this.statements = statements;
+        if (this.header != null) this.header.setDefinition(true);
     }
 
     public Header getHeader() {
@@ -29,7 +30,7 @@ public class FuncDef extends ASTNode {
     }
 
     /**
-     * Does semantic analysis on the function definition
+     * Semantic analysis
      * It opens a new scope, registering parameters and local definitions
      * Analysis the functions's statements and ensures that functions with a declared type
      * have a return statement
@@ -38,7 +39,7 @@ public class FuncDef extends ASTNode {
      */
     @Override
     public void sem(SymbolTable tbl) throws SemanticException {
-        if (header != null) header.declareFunction(tbl, true);
+        if (header != null) header.sem(tbl);
 
         tbl.openScope();
 

@@ -17,6 +17,13 @@ public abstract class LogicalNode extends Expr {
         this.e2 = e2;
     }
 
+    /**
+     * Semantic analysis
+     * Ensures that all operands evaluate to boolean
+     * The resulting type of this expression is set to boolean
+     * @param tbl The symbol table of the current scope
+     * @throws SemanticException If any operand does not evaluate to a boolean
+     */
     @Override
     public void sem(SymbolTable tbl) throws SemanticException {
         e1.typeCheck(tbl, BasicType.Bool);

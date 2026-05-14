@@ -17,6 +17,14 @@ public class TailNode extends Expr {
      */
     public TailNode(Expr e) { this.e = e; }
 
+    /**
+     * Semantic analysis
+     * Verifies that the provided operand evaluates to a valid list type
+     * and that it is not called into an empty list
+     * The resulting type of this expression is set to the same list type as the operand
+     * @param tbl The symbol table of the current scope
+     * @throws SemanticException If the operand is not a list type
+     */
     @Override
     public void sem(SymbolTable tbl) throws SemanticException {
         e.sem(tbl);

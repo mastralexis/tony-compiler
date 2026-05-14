@@ -17,6 +17,13 @@ public class NilqNode extends Expr {
      */
     public NilqNode(Expr e) { this.e = e; }
 
+    /**
+     * Semantic analysis
+     * Verifies that the provided operand evaluates to a valid list type
+     * The resulting type of this expression is always set to boolean
+     * @param tbl The symbol table of the current scope
+     * @throws SemanticException If the operand is not a list type
+     */
     @Override
     public void sem(SymbolTable tbl) throws SemanticException {
         e.sem(tbl);

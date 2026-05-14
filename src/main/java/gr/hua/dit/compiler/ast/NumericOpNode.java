@@ -5,7 +5,7 @@ import gr.hua.dit.compiler.symbols.SymbolTable;
 import gr.hua.dit.compiler.types.BasicType;
 
 /**
- * For arithmetic operations.
+ * For arithmetic operations
  * Enforces that both operands are integers and sets
  * the resulting expression type to Int
  */
@@ -18,6 +18,13 @@ public abstract class NumericOpNode extends Expr {
         this.e2 = e2;
     }
 
+    /**
+     * Semantic analysis
+     * Evaluates both the left and right operands to ensure they are of integer type
+     * The resulting type of this expression is set to integer
+     * @param tbl The symbol table of the current scope
+     * @throws SemanticException If either operand does not evaluate to an integer
+     */
     @Override
     public void sem(SymbolTable tbl) throws SemanticException {
         e1.typeCheck(tbl, BasicType.Int);

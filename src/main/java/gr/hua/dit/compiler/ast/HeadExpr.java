@@ -17,7 +17,12 @@ public class HeadExpr extends Expr {
     public HeadExpr(Expr e) { this.e = e; }
 
     /**
-     *
+     * Semantic analysis
+     * Verifies that the provided operand evaluates to a valid list type
+     * and that it is not called into an empty list
+     * The resulting type if this expr is set to the base type of the list
+     * @param tbl The symbol table of the current scope
+     * @throws SemanticException If the operand is not a list type
      */
     public void sem(SymbolTable tbl) throws SemanticException {
         e.sem(tbl);

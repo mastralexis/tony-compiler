@@ -9,6 +9,13 @@ import gr.hua.dit.compiler.symbols.SymbolTable;
  */
 public class ExitStmt extends Stmt {
 
+    /**
+     * Semantic analysis
+     * It ensures that 'exit' is only used within the scope of a 
+     * function that is a void procedure
+     * @param tbl The symbol table of the current scope
+     * @throws SemanticException If used outside a function or inside a function that expects a return value.
+     */
     @Override
     public void sem(SymbolTable tbl) throws SemanticException {
         SymbolEntry expectedRet = tbl.lookupRec("@return_type");

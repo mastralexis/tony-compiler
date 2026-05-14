@@ -14,7 +14,10 @@ public class FuncDecl extends ASTNode {
      * Constructor
      * @param header The signature of the function
      */
-    public FuncDecl(Header header) { this.header = header; }
+    public FuncDecl(Header header) { 
+        this.header = header; 
+        if (this.header != null) this.header.setDefinition(false);
+    }
 
     /**
      * Prints the declaration structure and then the function header
@@ -26,10 +29,15 @@ public class FuncDecl extends ASTNode {
         if (header != null) header.print(indent + "  ");
     }
 
+    /**
+     * Semantic analysis
+     * It adds the function signature in the symbol table
+     * as declared but not yet defined
+     * @param tbl The symbol table of the current scope
+     * @throws SemanticException If a conflicting declaration already exists
+     */
     @Override
     public void sem(SymbolTable tbl) throws SemanticException {
-        if (header != null) {
-            header.declareFunction(tbl, false);
-        }
+        if (header != null) { header.sem(tbl); }
     }
 }

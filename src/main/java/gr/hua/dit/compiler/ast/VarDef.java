@@ -36,6 +36,12 @@ public class VarDef extends ASTNode {
         System.out.println();   // just new line
     }
 
+    /**
+     * Semantic analysis
+     * Adds the new variables into the current scope of the symbol table
+     * @param tbl The symbol table of the current scope
+     * @throws SemanticException If a variable name is already declared in the current scope
+     */
     @Override
     public void sem(SymbolTable tbl) throws SemanticException {
         Type foundType = type.getType();

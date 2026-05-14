@@ -19,6 +19,13 @@ public abstract class RelationalNode extends Expr {
         this.e2 = e2;
     }
 
+    /**
+     * Semantic analysis
+     * Ensures that both operands evaluate to the exact same basic type
+     * The resulting type of this expression is set to boolean
+     * @param tbl The symbol table of the current scope
+     * @throws SemanticException If the operands are of different types or are not valid
+     */
     @Override
     public void sem(SymbolTable tbl) throws SemanticException {
         e1.sem(tbl);

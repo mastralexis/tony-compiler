@@ -18,6 +18,10 @@ public class IntConstExpr extends Expr {
         this.value = value;
     }
 
+    public Integer getValue() {
+        return value;
+    }
+
     /**
      * Prints the integer value of this node
      * @param indent string used to format the AST visually
@@ -29,13 +33,11 @@ public class IntConstExpr extends Expr {
 
     /**
      * Set the type field to the enum BasicType.Int
+     * @param tbl The symbol table of the current scope
+     * @throws SemanticException If an error occurs during literal resolution
      */
     @Override
     public void sem(SymbolTable tbl) throws SemanticException {
         this.type = BasicType.Int;
-    }
-
-    public Integer getValue() {
-        return value;
     }
 }

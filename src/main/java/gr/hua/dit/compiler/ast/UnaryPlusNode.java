@@ -28,6 +28,12 @@ public class UnaryPlusNode extends Expr {
         if (e != null) e.print(indent + "  ");
     }
 
+    /**
+     * Semantic analysis
+     * Evaluates the operand to ensure it is of integer type
+     * @param tbl The symbol table of the current scope
+     * @throws SemanticException If the operand does not evaluate to an integer
+     */
     @Override
     public void sem(SymbolTable tbl) throws SemanticException {
         e.typeCheck(tbl, BasicType.Int);

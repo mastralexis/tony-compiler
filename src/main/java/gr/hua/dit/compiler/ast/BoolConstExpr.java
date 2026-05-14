@@ -18,6 +18,11 @@ public class BoolConstExpr extends Expr {
         System.out.println(indent + value);
     }
 
+    /**
+     * Set the type field to the enum BasicType.Bool
+     * @param tbl The symbol table of the current scope
+     * @throws SemanticException If an error occurs during literal resolution
+     */
     @Override
     public void sem(SymbolTable tbl) throws SemanticException {
         this.type = BasicType.Bool;

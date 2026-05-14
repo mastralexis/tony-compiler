@@ -21,6 +21,13 @@ public class ConsExpr extends Expr {
         this.e2 = e2;
     }
 
+    /**
+     * Semantic analysis
+     * Verifies that the right operand is a list of a specific type (or nil),
+     * and that the left operand (head) matches the base type of the right operand (tail)
+     * @param tbl The symbol table of the current scope
+     * @throws SemanticException If the right operand is not a list, or if the head and tail types do not match
+     */
     @Override
     public void sem(SymbolTable tbl) throws SemanticException {
         e1.sem(tbl);

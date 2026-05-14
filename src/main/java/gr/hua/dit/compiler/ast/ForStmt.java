@@ -60,6 +60,13 @@ public class ForStmt extends Stmt {
         }
     }
 
+    /**
+     * Semantic analysis
+     * It analyzes the initialization list, ensures the loop condition evaluates to a boolean type,
+     * analyzes the step list, and finally performs semantic analysis on the loop's body
+     * @param tbl The symbol table of the current scope
+     * @throws SemanticException If the condition is not a boolean, or if semantic errors occur in the loop's statements
+     */
     @Override
     public void sem(SymbolTable tbl) throws SemanticException {
         if (init != null && !init.isEmpty()) for (Stmt stmt : init) stmt.sem(tbl);

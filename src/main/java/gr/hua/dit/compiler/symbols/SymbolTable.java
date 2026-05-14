@@ -67,7 +67,7 @@ public class SymbolTable {
     public void addVariable(String sym, Type t) throws SemanticException {
         Scope s = scopes.getFirst();
         if (s.lookupEntry(sym) != null) 
-            throw new SemanticException("Variable (" + sym + ") already declared in this scope.");
+            throw new SemanticException("Variable (" + sym + ") already declared in this scope");
         s.addEntry(sym, new SymbolEntry(sym, t, EntryKind.VARIABLE));
     }
 
@@ -80,10 +80,10 @@ public class SymbolTable {
                 throw new SemanticException("Symbol (" + sym + ") already declared as a non-function");
             }
             if (!existing.getType().equals(t)) {
-                throw new SemanticException("Function '" + sym + "' signature does not match its previous declaration");
+                throw new SemanticException("Function (" + sym + ") signature does not match its previous declaration");
             }
             if (existing.isDefined() && isDefinition) {
-                throw new SemanticException("Function '" + sym + "' is already defined");
+                throw new SemanticException("Function (" + sym + ") is already defined");
             }
             if (isDefinition) {
                 existing.setDefined(true);

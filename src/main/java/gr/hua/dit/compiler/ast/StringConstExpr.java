@@ -25,6 +25,9 @@ public class StringConstExpr extends Expr {
         System.out.println(indent + value);
     }
 
+    /**
+     * Set the type field to an ArrayType with base type Char
+     */
     @Override
     public void sem(SymbolTable tbl) throws SemanticException {
         this.type = new ArrayType(BasicType.Char);
