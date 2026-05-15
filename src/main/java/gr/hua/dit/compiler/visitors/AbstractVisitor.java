@@ -48,12 +48,6 @@ public class AbstractVisitor<T> implements Visitor<T> {
     }
 
     @Override
-    public T visit(SkipStmt node) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'visit'");
-    }
-
-    @Override
     public T visit(AssignStmt node) {
         // TODO Auto-generated method stub
         throw new UnsupportedOperationException("Unimplemented method 'visit'");
@@ -61,12 +55,6 @@ public class AbstractVisitor<T> implements Visitor<T> {
 
     @Override
     public T visit(CallStmt node) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'visit'");
-    }
-
-    @Override
-    public T visit(ExitStmt node) {
         // TODO Auto-generated method stub
         throw new UnsupportedOperationException("Unimplemented method 'visit'");
     }
@@ -85,36 +73,6 @@ public class AbstractVisitor<T> implements Visitor<T> {
 
     @Override
     public T visit(ForStmt node) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'visit'");
-    }
-
-    @Override
-    public T visit(IntConstExpr node) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'visit'");
-    }
-
-    @Override
-    public T visit(CharConstExpr node) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'visit'");
-    }
-
-    @Override
-    public T visit(StringConstExpr node) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'visit'");
-    }
-
-    @Override
-    public T visit(BoolConstExpr node) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'visit'");
-    }
-
-    @Override
-    public T visit(IdExpr node) {
         // TODO Auto-generated method stub
         throw new UnsupportedOperationException("Unimplemented method 'visit'");
     }
@@ -234,12 +192,6 @@ public class AbstractVisitor<T> implements Visitor<T> {
     }
 
     @Override
-    public T visit(NilExpr node) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'visit'");
-    }
-
-    @Override
     public T visit(NilqNode node) {
         // TODO Auto-generated method stub
         throw new UnsupportedOperationException("Unimplemented method 'visit'");
@@ -263,33 +215,18 @@ public class AbstractVisitor<T> implements Visitor<T> {
         throw new UnsupportedOperationException("Unimplemented method 'visit'");
     }
 
-    @Override
-    public T visit(IntTypeNode node) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'visit'");
-    }
-
-    @Override
-    public T visit(BoolTypeNode node) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'visit'");
-    }
-
-    @Override
-    public T visit(CharTypeNode node) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'visit'");
-    }
-
-    @Override
-    public T visit(ArrayTypeNode node) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'visit'");
-    }
-
-    @Override
-    public T visit(ListTypeNode node) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'visit'");
-    }}
+    @Override public T visit(ExitStmt node)         { return null; }
+    @Override public T visit(SkipStmt node)         { return null; }
+    @Override public T visit(IntConstExpr node)     { return null; }
+    @Override public T visit(CharConstExpr node)    { return null; }
+    @Override public T visit(StringConstExpr node)  { return null; }
+    @Override public T visit(BoolConstExpr node)    { return null; }
+    @Override public T visit(IdExpr node)           { return null; }
+    @Override public T visit(NilExpr node)          { return null; }
+    @Override public T visit(IntTypeNode node)      { return null; }
+    @Override public T visit(BoolTypeNode node)     { return null; }
+    @Override public T visit(CharTypeNode node)     { return null; }
+    @Override public T visit(ArrayTypeNode node)    { return null; }
+    @Override public T visit(ListTypeNode node)     { return null; }
+}
 
