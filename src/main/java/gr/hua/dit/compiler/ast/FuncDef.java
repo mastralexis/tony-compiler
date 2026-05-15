@@ -6,6 +6,7 @@ import gr.hua.dit.compiler.errors.SemanticException;
 import gr.hua.dit.compiler.symbols.SymbolTable;
 import gr.hua.dit.compiler.types.Type;
 import gr.hua.dit.compiler.utils.SymbolTablePrinter;
+import gr.hua.dit.compiler.visitors.Visitor;
 
 /**
  * Represents a function definition in the AST
@@ -119,6 +120,12 @@ public class FuncDef extends ASTNode {
                 }
             }
         }
+    }
+
+    @Override
+    public <T> T accept(Visitor<T> v) {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'accept'");
     }
 
 }

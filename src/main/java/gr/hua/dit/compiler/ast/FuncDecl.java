@@ -2,6 +2,7 @@ package gr.hua.dit.compiler.ast;
 
 import gr.hua.dit.compiler.errors.SemanticException;
 import gr.hua.dit.compiler.symbols.SymbolTable;
+import gr.hua.dit.compiler.visitors.Visitor;
 
 /**
  * Represents a function declaration node in the AST
@@ -39,5 +40,11 @@ public class FuncDecl extends ASTNode {
     @Override
     public void sem(SymbolTable tbl) throws SemanticException {
         if (header != null) { header.sem(tbl); }
+    }
+
+    @Override
+    public <T> T accept(Visitor<T> v) {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'accept'");
     }
 }

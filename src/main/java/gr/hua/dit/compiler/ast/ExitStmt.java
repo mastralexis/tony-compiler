@@ -3,6 +3,7 @@ package gr.hua.dit.compiler.ast;
 import gr.hua.dit.compiler.errors.SemanticException;
 import gr.hua.dit.compiler.symbols.SymbolEntry;
 import gr.hua.dit.compiler.symbols.SymbolTable;
+import gr.hua.dit.compiler.visitors.Visitor;
 
 /**
  * Represents an exit statement node
@@ -41,5 +42,11 @@ public class ExitStmt extends Stmt {
     @Override
     public boolean guaranteesReturn() {
         return true;
+    }
+
+    @Override
+    public <T> T accept(Visitor<T> v) {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'accept'");
     }
 }

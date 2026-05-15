@@ -2,6 +2,7 @@ package gr.hua.dit.compiler.ast;
 
 import gr.hua.dit.compiler.errors.SemanticException;
 import gr.hua.dit.compiler.symbols.SymbolTable;
+import gr.hua.dit.compiler.visitors.Visitor;
 
 /**
  * Represents a function call used as a standalone statement node in the AST
@@ -42,5 +43,11 @@ public class CallStmt extends Stmt {
     @Override
     public void print(String indent) {
         call.print(indent);
+    }
+
+    @Override
+    public <T> T accept(Visitor<T> v) {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'accept'");
     }
 }

@@ -4,6 +4,7 @@ import gr.hua.dit.compiler.errors.SemanticException;
 import gr.hua.dit.compiler.symbols.SymbolEntry;
 import gr.hua.dit.compiler.symbols.SymbolTable;
 import gr.hua.dit.compiler.types.Type;
+import gr.hua.dit.compiler.visitors.Visitor;
 
 /**
  * Represents a return statement node in the AST
@@ -70,5 +71,11 @@ public class ReturnStmt extends Stmt {
     @Override
     public boolean guaranteesReturn() {
         return true;
+    }
+
+    @Override
+    public <T> T accept(Visitor<T> v) {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'accept'");
     }
 }

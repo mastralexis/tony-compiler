@@ -1,5 +1,7 @@
 package gr.hua.dit.compiler.ast;
 
+import gr.hua.dit.compiler.visitors.Visitor;
+
 /**
  * Represents a logical AND expression node in a AST
  */
@@ -22,6 +24,12 @@ public class AndNode extends LogicalNode {
         System.out.println(indent + "(and)");
         if (e1 != null) e1.print(indent + "  ");
         if (e2 != null) e2.print(indent + "  ");
+    }
+
+    @Override
+    public <T> T accept(Visitor<T> v) {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'accept'");
     }
 
 }

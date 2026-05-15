@@ -3,6 +3,7 @@ package gr.hua.dit.compiler.ast;
 import gr.hua.dit.compiler.errors.SemanticException;
 import gr.hua.dit.compiler.symbols.SymbolTable;
 import gr.hua.dit.compiler.types.ListType;
+import gr.hua.dit.compiler.visitors.Visitor;
 
 /**
  * Represents a list 'tail' expression node in the AST
@@ -42,5 +43,11 @@ public class TailNode extends Expr {
     public void print(String indent) {
         System.out.println(indent + "tail");
         if (e != null) e.print(indent + "  ");
+    }
+
+    @Override
+    public <T> T accept(Visitor<T> v) {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'accept'");
     }
 }

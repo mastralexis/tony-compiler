@@ -1,5 +1,7 @@
 package gr.hua.dit.compiler.ast;
 
+import gr.hua.dit.compiler.visitors.Visitor;
+
 /**
  * Represents a division expression node in the AST
  */
@@ -22,5 +24,11 @@ public class DivNode extends NumericOpNode {
         System.out.println(indent + "(/)");
         e1.print(indent + "  ");
         e2.print(indent + "  ");
+    }
+
+    @Override
+    public <T> T accept(Visitor<T> v) {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'accept'");
     }
 }

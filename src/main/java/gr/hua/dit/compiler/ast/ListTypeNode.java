@@ -1,6 +1,7 @@
 package gr.hua.dit.compiler.ast;
 
 import gr.hua.dit.compiler.types.ListType;
+import gr.hua.dit.compiler.visitors.Visitor;
 
 /**
  * Represents a list data type
@@ -26,5 +27,11 @@ public class ListTypeNode extends TypeNode {
         System.out.print(indent + "list[");
         if (innerType != null) innerType.print("");
         System.out.print("]");
+    }
+
+    @Override
+    public <T> T accept(Visitor<T> v) {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'accept'");
     }
 }

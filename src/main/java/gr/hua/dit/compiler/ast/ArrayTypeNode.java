@@ -1,6 +1,7 @@
 package gr.hua.dit.compiler.ast;
 
 import gr.hua.dit.compiler.types.ArrayType;
+import gr.hua.dit.compiler.visitors.Visitor;
 
 /**
  * Represents an array data type
@@ -25,5 +26,11 @@ public class ArrayTypeNode extends TypeNode {
     public void print(String indent) {
         if (innerType != null) innerType.print(indent);
         System.out.print("[]");
+    }
+
+    @Override
+    public <T> T accept(Visitor<T> v) {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'accept'");
     }
 }

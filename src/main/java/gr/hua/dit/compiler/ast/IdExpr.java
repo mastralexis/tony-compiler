@@ -4,6 +4,7 @@ import gr.hua.dit.compiler.errors.SemanticException;
 import gr.hua.dit.compiler.symbols.EntryKind;
 import gr.hua.dit.compiler.symbols.SymbolEntry;
 import gr.hua.dit.compiler.symbols.SymbolTable;
+import gr.hua.dit.compiler.visitors.Visitor;
 
 /**
  * Represents an identifier expression node in the AST
@@ -51,5 +52,11 @@ public class IdExpr extends Expr {
     @Override
     public boolean isLValue() {
         return true;
+    }
+
+    @Override
+    public <T> T accept(Visitor<T> v) {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'accept'");
     }
 }

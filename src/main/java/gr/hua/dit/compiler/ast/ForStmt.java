@@ -3,6 +3,7 @@ package gr.hua.dit.compiler.ast;
 import gr.hua.dit.compiler.errors.SemanticException;
 import gr.hua.dit.compiler.symbols.SymbolTable;
 import gr.hua.dit.compiler.types.BasicType;
+import gr.hua.dit.compiler.visitors.Visitor;
 
 import java.util.List;
 
@@ -73,5 +74,11 @@ public class ForStmt extends Stmt {
         if (cond != null)                    cond.typeCheck(tbl, BasicType.Bool);
         if (step != null && !step.isEmpty()) for (Stmt stmt : step) stmt.sem(tbl);
         if (body != null && !body.isEmpty()) for (Stmt stmt : body) stmt.sem(tbl);
+    }
+
+    @Override
+    public <T> T accept(Visitor<T> v) {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'accept'");
     }
 }

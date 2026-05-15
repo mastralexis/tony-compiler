@@ -2,6 +2,7 @@ package gr.hua.dit.compiler.ast;
 
 import gr.hua.dit.compiler.errors.SemanticException;
 import gr.hua.dit.compiler.symbols.SymbolTable;
+import gr.hua.dit.compiler.visitors.Visitor;
 
 /**
  * The root node of the AST
@@ -51,5 +52,11 @@ public class Program extends ASTNode {
 
         mainFunction.sem(tbl);
         tbl.checkUnresolvedFuntions();
+    }
+
+    @Override
+    public <T> T accept(Visitor<T> v) {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'accept'");
     }
 }

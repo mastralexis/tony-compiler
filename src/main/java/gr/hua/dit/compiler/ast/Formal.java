@@ -3,6 +3,7 @@ package gr.hua.dit.compiler.ast;
 import java.util.List;
 
 import gr.hua.dit.compiler.types.Type;
+import gr.hua.dit.compiler.visitors.Visitor;
 
 /**
  * Represents a formal parameter definition in a function header
@@ -49,5 +50,11 @@ public class Formal extends ASTNode {
             type.print("");
         }
         System.out.println();
+    }
+
+    @Override
+    public <T> T accept(Visitor<T> v) {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'accept'");
     }
 }

@@ -3,6 +3,7 @@ package gr.hua.dit.compiler.ast;
 import gr.hua.dit.compiler.errors.SemanticException;
 import gr.hua.dit.compiler.symbols.SymbolTable;
 import gr.hua.dit.compiler.types.Type;
+import gr.hua.dit.compiler.visitors.Visitor;
 
 /**
  * Represents an assignment statement node in the AST
@@ -56,5 +57,11 @@ public class AssignStmt extends Stmt {
         if (varType == null || eType == null || !varType.equals(eType)) {
              throw new SemanticException("Variable and the expression must be of the same type", this);
         }
+    }
+
+    @Override
+    public <T> T accept(Visitor<T> v) {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'accept'");
     }
 }

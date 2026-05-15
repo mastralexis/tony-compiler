@@ -9,6 +9,7 @@ import gr.hua.dit.compiler.symbols.SymbolEntry;
 import gr.hua.dit.compiler.symbols.SymbolTable;
 import gr.hua.dit.compiler.types.FuncType;
 import gr.hua.dit.compiler.types.Type;
+import gr.hua.dit.compiler.visitors.Visitor;
 
 /**
  * Represents a function call used as an expression node in the AST
@@ -107,5 +108,12 @@ public class CallExpr extends Expr {
                 if (arg != null) arg.print(indent + "  ");
             }
         }
+    }
+
+
+    @Override
+    public <T> T accept(Visitor<T> v) {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'accept'");
     }
 }

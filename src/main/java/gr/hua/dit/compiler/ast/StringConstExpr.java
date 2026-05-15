@@ -3,6 +3,7 @@ import gr.hua.dit.compiler.errors.SemanticException;
 import gr.hua.dit.compiler.symbols.SymbolTable;
 import gr.hua.dit.compiler.types.ArrayType;
 import gr.hua.dit.compiler.types.BasicType;
+import gr.hua.dit.compiler.visitors.Visitor;
 
 /**
  * Represents a string literal expression node in the AST
@@ -36,5 +37,11 @@ public class StringConstExpr extends Expr {
     @Override
     public boolean isStringConstant() {
         return true;
+    }
+
+    @Override
+    public <T> T accept(Visitor<T> v) {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'accept'");
     }
 }

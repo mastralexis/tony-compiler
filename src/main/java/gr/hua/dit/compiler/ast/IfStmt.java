@@ -3,6 +3,7 @@ package gr.hua.dit.compiler.ast;
 import gr.hua.dit.compiler.errors.SemanticException;
 import gr.hua.dit.compiler.symbols.SymbolTable;
 import gr.hua.dit.compiler.types.BasicType;
+import gr.hua.dit.compiler.visitors.Visitor;
 
 import java.util.List;
 
@@ -100,5 +101,11 @@ public class IfStmt extends Stmt {
             }
         }
         return thenReturns && elseReturns;
+    }
+
+    @Override
+    public <T> T accept(Visitor<T> v) {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'accept'");
     }
 }
