@@ -2,6 +2,10 @@ package gr.hua.dit.compiler.visitors;
 
 import gr.hua.dit.compiler.ast.*;
 
+/**
+ * The core interface for the Visitor
+ * @param <T> The return type of the visitor operations.
+ */
 public interface Visitor<T> {
     T visit(Program node);
     T visit(FuncDef node);

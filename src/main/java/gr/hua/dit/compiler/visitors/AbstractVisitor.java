@@ -2,6 +2,13 @@ package gr.hua.dit.compiler.visitors;
 
 import gr.hua.dit.compiler.ast.*;
 
+/**
+ * An abstract base class
+ * It is used to avoid rewriting emnpty {@code visit()} methods for all visitors that dont need to implement all all of them.
+ * For branch nodes it recursively calls {@code accept()} on its childern 
+ * For leaf nodes it return null
+ * @param <T> The return type of the visitor operations
+ */
 public class AbstractVisitor<T> implements Visitor<T> {
 
     @Override
