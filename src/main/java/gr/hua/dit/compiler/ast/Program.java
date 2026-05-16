@@ -15,17 +15,7 @@ public class Program extends ASTNode {
         this.mainFunction = mainFunction;
     }
 
-    /**
-     * Prints program and the main function
-     * @param indent string used to format the AST visually
-     */
-    @Override
-    public void print(String indent) {
-        System.out.println(indent + "Program");
-        if (mainFunction != null) {
-            mainFunction.print(indent + "  ");
-        }
-    }
+    public FuncDef getMainFunction() { return mainFunction; }
 
     /**
      * Does semantic analysis on the root of the program
@@ -55,8 +45,7 @@ public class Program extends ASTNode {
     }
 
     @Override
-    public <T> T accept(Visitor<T> v) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'accept'");
+    public <T> T accept(Visitor<T> v) throws Exception {
+        return v.visit(this);
     }
 }

@@ -20,6 +20,8 @@ public class CallStmt extends Stmt {
         this.call = call;
     }
 
+    public CallExpr getCall() { return call; }
+
     /**
      * Semantic analysis on this standalone function call statement
      * Validates the call and ensures the function does NOT return a value
@@ -36,18 +38,8 @@ public class CallStmt extends Stmt {
         }
     }
 
-    /**
-     * Calls the CallExpr print method
-     * @param indent string used to format the AST visually
-     */
     @Override
-    public void print(String indent) {
-        call.print(indent);
-    }
-
-    @Override
-    public <T> T accept(Visitor<T> v) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'accept'");
+    public <T> T accept(Visitor<T> v) throws Exception {
+        return v.visit(this);
     }
 }

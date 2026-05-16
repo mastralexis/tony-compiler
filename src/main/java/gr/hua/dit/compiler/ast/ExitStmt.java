@@ -30,23 +30,13 @@ public class ExitStmt extends Stmt {
         }
     }
 
-    /**
-     * Prints the exit keyword
-     * @param indent string used to format the AST visually
-     */
-    @Override
-    public void print(String indent) {
-        System.out.println(indent + "exit");
-    }
-
     @Override
     public boolean guaranteesReturn() {
         return true;
     }
 
     @Override
-    public <T> T accept(Visitor<T> v) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'accept'");
+    public <T> T accept(Visitor<T> v) throws Exception {
+        return v.visit(this);
     }
 }

@@ -29,7 +29,14 @@ public class CallExpr extends Expr {
         this.args = args;
     }
 
-    
+    public String getId() { return id; }
+    public List<Expr> getArgs() {
+        if (args == null) {
+            return new ArrayList<>();
+        }
+        return args;
+    }
+
     /**
      * Validates the function call by checking if the function is declared
      * and ensures that the parameters
@@ -96,24 +103,8 @@ public class CallExpr extends Expr {
         }
     }
 
-    /**
-     * Prints the function call id and the arguments
-     * @param indent string used to format the AST visually
-     */
     @Override
-    public void print(String indent) {
-        System.out.println(indent + "call: " + id );
-        if (args != null) {
-            for (Expr arg : args) {
-                if (arg != null) arg.print(indent + "  ");
-            }
-        }
-    }
-
-
-    @Override
-    public <T> T accept(Visitor<T> v) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'accept'");
+    public <T> T accept(Visitor<T> v) throws Exception {
+        return v.visit(this);
     }
 }

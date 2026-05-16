@@ -18,6 +18,8 @@ public class TailNode extends Expr {
      */
     public TailNode(Expr e) { this.e = e; }
 
+    public Expr getE() { return e; }
+
     /**
      * Semantic analysis
      * Verifies that the provided operand evaluates to a valid list type
@@ -40,14 +42,8 @@ public class TailNode extends Expr {
     }
 
     @Override
-    public void print(String indent) {
-        System.out.println(indent + "tail");
-        if (e != null) e.print(indent + "  ");
+    public <T> T accept(Visitor<T> v) throws Exception {
+        return v.visit(this);
     }
 
-    @Override
-    public <T> T accept(Visitor<T> v) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'accept'");
-    }
 }

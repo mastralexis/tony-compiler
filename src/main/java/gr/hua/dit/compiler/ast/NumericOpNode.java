@@ -10,8 +10,7 @@ import gr.hua.dit.compiler.types.BasicType;
  * the resulting expression type to Int
  */
 public abstract class NumericOpNode extends Expr {
-    protected Expr e1;
-    protected Expr e2;
+    protected final Expr e1, e2;
 
     public NumericOpNode(Expr e1, Expr e2) {
         this.e1 = e1;
@@ -31,4 +30,7 @@ public abstract class NumericOpNode extends Expr {
         e2.typeCheck(tbl, BasicType.Int);
         this.type = BasicType.Int;
     }
+
+    public Expr getE2() { return e2; }
+    public Expr getE1() { return e1; }
 }

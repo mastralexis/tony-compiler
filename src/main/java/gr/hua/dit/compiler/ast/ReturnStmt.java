@@ -21,6 +21,8 @@ public class ReturnStmt extends Stmt {
         this.e = e;
     }
 
+    public Expr getE() { return e; }
+
     /**
      * Does semantic analysis on a return statement
      * It ensures that the return statement is used within a function scope, 
@@ -58,24 +60,13 @@ public class ReturnStmt extends Stmt {
         }
     }
 
-    /**
-     * Prints the return keyword and the expression to be returned
-     * @param indent string used to format the AST visually
-     */
-    @Override
-    public void print(String indent) {
-        System.out.println(indent + "return");
-        if (e != null) e.print(indent + "  ");
-    }
-
     @Override
     public boolean guaranteesReturn() {
         return true;
     }
 
     @Override
-    public <T> T accept(Visitor<T> v) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'accept'");
+    public <T> T accept(Visitor<T> v) throws Exception {
+        return v.visit(this);
     }
 }

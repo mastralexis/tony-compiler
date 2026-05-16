@@ -1,5 +1,6 @@
 package gr.hua.dit.compiler.ast;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import gr.hua.dit.compiler.errors.SemanticException;
@@ -26,6 +27,20 @@ public class FuncDef extends ASTNode {
         if (this.header != null) this.header.setDefinition(true);
     }
 
+    public List<ASTNode> getLocalDefs() {
+        if (localDefs == null) {
+            localDefs = new ArrayList<>();
+        }
+        return localDefs;
+    }
+
+    public List<Stmt> getStatements() {
+        if (statements == null) {
+            statements = new ArrayList<>();
+        }
+        return statements;
+    }
+
     public Header getHeader() {
         return header;
     }
@@ -49,8 +64,8 @@ public class FuncDef extends ASTNode {
 
         if (header != null && header.getFormals() != null) {
             for (Formal formal : header.getFormals()) {
-                if (formal.getNames() != null) {
-                    for (String paramName : formal.getNames()) {
+                if (formal.getVariableNames() != null) {
+                    for (String paramName : formal.getVariableNames()) {
                         tbl.addParameter(paramName, formal.getType(), formal.isReference());
                     }
                 }
@@ -95,37 +110,8 @@ public class FuncDef extends ASTNode {
         tbl.closeScope();
     }
 
-    /**
-     * Prints "func" and its headers, local definitions
-     * and statements to visualize the tree structure
-     * @param indent string used to format the AST visually
-     */
     @Override
-    public void print(String indent) {
-        System.out.println(indent + "func");
-
-        if (header != null) {
-            header.print(indent + "  ");
-        }
-
-        if (localDefs != null && !localDefs.isEmpty()) {
-            for (ASTNode node : localDefs) {
-                if (node != null) node.print(indent + "  ");
-            }
-        }
-        if (statements != null && !statements.isEmpty()) {
-            for (Stmt stmt : statements) {
-                if (stmt != null) {
-                    stmt.print(indent + "  ");
-                }
-            }
-        }
+    public <T> T accept(Visitor<T> v) throws Exception {
+        return v.visit(this);
     }
-
-    @Override
-    public <T> T accept(Visitor<T> v) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'accept'");
-    }
-
 }

@@ -18,14 +18,7 @@ public class IdExpr extends Expr {
      */
     public IdExpr(String name) { this.name = name; }
 
-    /**
-     * Prints the identifier's name
-     * @param indent string used to format the AST visually
-     */
-    @Override
-    public void print(String indent) {
-        System.out.println(indent + name);
-    }
+    public String getName() { return name; }
 
     /**
      * Semantic analysis on an identifier expression
@@ -55,8 +48,7 @@ public class IdExpr extends Expr {
     }
 
     @Override
-    public <T> T accept(Visitor<T> v) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'accept'");
+    public <T> T accept(Visitor<T> v) throws Exception {
+        return v.visit(this);
     }
 }

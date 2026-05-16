@@ -13,13 +13,7 @@ public class BoolTypeNode extends TypeNode {
     }
 
     @Override
-    public void print(String indent) {
-        System.out.print(indent + "bool");
-    }
-
-    @Override
-    public <T> T accept(Visitor<T> v) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'accept'");
+    public <T> T accept(Visitor<T> v) throws Exception {
+        return v.visit(this);
     }
 }

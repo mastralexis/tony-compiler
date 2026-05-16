@@ -1,5 +1,6 @@
 package gr.hua.dit.compiler.ast;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import gr.hua.dit.compiler.errors.SemanticException;
@@ -20,21 +21,13 @@ public class VarDef extends ASTNode {
         this.varNames = varNames;
     }
 
-    /**
-     * Prints the variable name with their declared type
-     * @param indent string used to format the AST visually
-     */
-    @Override
-    public void print(String indent) {
-        System.out.print(indent + "var: ");
-        if (varNames != null) {
-            System.out.print(String.join(", ", varNames));
-        } 
-        if (type != null) {
-            System.out.print(" : ");
-            type.print("");
+    public TypeNode getType() { return type; }
+
+    public List<String> getVarNames() {
+        if (varNames == null) {
+            varNames = new ArrayList<>();
         }
-        System.out.println();   // just new line
+        return varNames;
     }
 
     /**
@@ -54,8 +47,7 @@ public class VarDef extends ASTNode {
     }
 
     @Override
-    public <T> T accept(Visitor<T> v) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'accept'");
+    public <T> T accept(Visitor<T> v) throws Exception {
+        return v.visit(this);
     }
 }

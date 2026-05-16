@@ -18,20 +18,10 @@ public class ListTypeNode extends TypeNode {
         this.type = new ListType(innerType.getType());
     }
 
-    /**
-     * Prints the list identifier "[]"
-     * @param indent string used to format the AST visually
-     */
-    @Override
-    public void print(String indent) {
-        System.out.print(indent + "list[");
-        if (innerType != null) innerType.print("");
-        System.out.print("]");
-    }
+    public TypeNode getInnerType() { return innerType; }
 
     @Override
-    public <T> T accept(Visitor<T> v) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'accept'");
+    public <T> T accept(Visitor<T> v) throws Exception {
+        return v.visit(this);
     }
 }

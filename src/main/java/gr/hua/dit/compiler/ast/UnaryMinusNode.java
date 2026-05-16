@@ -19,15 +19,7 @@ public class UnaryMinusNode extends Expr {
         this.e = e;
     }
 
-    /**
-     * Prints "-" and and the operand
-     * @param indent string used to format the AST visually
-     */
-    @Override
-    public void print(String indent) {
-        System.out.println(indent + "(-)");
-        if (e != null) e.print(indent + "  ");
-    }
+    public Expr getE() { return e; }
 
     @Override
     public void sem(SymbolTable tbl) throws SemanticException {
@@ -36,8 +28,7 @@ public class UnaryMinusNode extends Expr {
     }
 
     @Override
-    public <T> T accept(Visitor<T> v) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'accept'");
+    public <T> T accept(Visitor<T> v) throws Exception {
+        return v.visit(this);
     }
 }

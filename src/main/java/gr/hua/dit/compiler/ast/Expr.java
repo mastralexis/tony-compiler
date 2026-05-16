@@ -8,7 +8,7 @@ import gr.hua.dit.compiler.types.Type;
  * A base class representing an expression node in the AST
  */
 public abstract class Expr extends ASTNode {
-    protected Type type;    // The type if this expression
+    protected Type type;    // The type of this expression
 
     public Type getType() {
         return type;

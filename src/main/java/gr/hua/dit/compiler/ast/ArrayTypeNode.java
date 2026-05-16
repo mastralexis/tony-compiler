@@ -18,19 +18,10 @@ public class ArrayTypeNode extends TypeNode {
         this.type = new ArrayType(innerType.getType());
     }
 
-    /**
-     * Prints the inner type followed by "[]" to denote it is an array type
-     * @param indent string used to format the AST visually
-     */
-    @Override
-    public void print(String indent) {
-        if (innerType != null) innerType.print(indent);
-        System.out.print("[]");
-    }
+    public TypeNode getInnerType() { return innerType; }
 
     @Override
-    public <T> T accept(Visitor<T> v) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'accept'");
+    public <T> T accept(Visitor<T> v) throws Exception {
+        return v.visit(this);
     }
 }

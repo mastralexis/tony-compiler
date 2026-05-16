@@ -22,6 +22,9 @@ public class ConsExpr extends Expr {
         this.e2 = e2;
     }
 
+    public Expr getE1() { return e1; }
+    public Expr getE2() { return e2; }
+
     /**
      * Semantic analysis
      * Verifies that the right operand is a list of a specific type (or nil),
@@ -51,20 +54,8 @@ public class ConsExpr extends Expr {
         this.type = new ListType(e1Type);
     }
 
-    /**
-     * Prints the cons operator "#", the element and the list
-     * @param indent string used to format the AST visually
-     */
     @Override
-    public void print(String indent) {
-        System.out.println(indent + "(#)");
-        e1.print(indent + "  ");
-        e2.print(indent + "  ");
-    }
-
-    @Override
-    public <T> T accept(Visitor<T> v) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'accept'");
+    public <T> T accept(Visitor<T> v) throws Exception {
+        return v.visit(this);
     }
 }

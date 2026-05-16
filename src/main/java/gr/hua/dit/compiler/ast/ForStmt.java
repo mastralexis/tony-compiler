@@ -32,34 +32,10 @@ public class ForStmt extends Stmt {
         this.body = body;
     }
 
-    /**
-     * Prints the initialization, condition, step, and body of the for-loop
-     * @param indent string used to format the AST visually
-     */
-    @Override
-    public void print(String indent) {
-        System.out.println(indent + "for");
-
-        if (init != null &&  !init.isEmpty()) {
-            System.out.println(indent + "init:");
-            for (Stmt stmt : init) stmt.print(indent + "    ");
-        }
-
-        if (cond != null) {
-            System.out.println(indent + "cond:");
-            cond.print(indent + "    ");
-        }
-
-        if (step != null && !step.isEmpty()) {
-            System.out.println(indent + "step:");
-            for (Stmt stmt : step) stmt.print(indent + "    ");
-        }
-
-        if (body != null && !body.isEmpty()) {
-            System.out.println(indent + "body:");
-            for (Stmt stmt : body) stmt.print(indent + "    ");
-        }
-    }
+    public List<Stmt> getInit() { return init; }
+    public Expr getCond() { return cond; }
+    public List<Stmt> getStep() { return step; }
+    public List<Stmt> getBody() { return body; }
 
     /**
      * Semantic analysis
@@ -77,8 +53,7 @@ public class ForStmt extends Stmt {
     }
 
     @Override
-    public <T> T accept(Visitor<T> v) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'accept'");
+    public <T> T accept(Visitor<T> v) throws Exception {
+        return v.visit(this);
     }
 }

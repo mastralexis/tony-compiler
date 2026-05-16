@@ -23,6 +23,9 @@ public class NewExpr extends Expr {
         this.e = e;
     }
 
+    public TypeNode getT() { return t; }
+    public Expr getE() { return e; }
+
     /**
      * Semantic analysis
      * Ensures that the specified base type is valid and that the size expression 
@@ -42,23 +45,8 @@ public class NewExpr extends Expr {
         this.type = new ArrayType(t.getType());
     }
 
-    /**
-     * Prints the "new" keyword and the type and size expressions
-     * @param indent string used to format the AST visually
-     */
     @Override
-    public void print(String indent) {
-        System.out.println(indent + "new");
-        if (t != null) {
-            t.print(indent + "  ");
-            System.out.println();
-        }
-        if (e != null) e.print(indent + "  ");
-    }
-
-    @Override
-    public <T> T accept(Visitor<T> v) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'accept'");
+    public <T> T accept(Visitor<T> v) throws Exception {
+        return v.visit(this);
     }
 }

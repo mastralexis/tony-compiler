@@ -15,21 +15,9 @@ public class AndNode extends LogicalNode {
         super(e1, e2);
     }
 
-    /**
-     * Prints the "and" operator and its left and right operands
-     * @param indent string used to format the AST visually
-     */
     @Override
-    public void print(String indent) {
-        System.out.println(indent + "(and)");
-        if (e1 != null) e1.print(indent + "  ");
-        if (e2 != null) e2.print(indent + "  ");
-    }
-
-    @Override
-    public <T> T accept(Visitor<T> v) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'accept'");
+    public <T> T accept(Visitor<T> v) throws Exception {
+        return v.visit(this);
     }
 
 }

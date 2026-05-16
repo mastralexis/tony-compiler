@@ -23,6 +23,9 @@ public class ArrayAccessExpr extends Expr {
         this.index = index;
     }
 
+    public Expr getArray() { return array; }
+    public Expr getIndex() { return index; }
+
     /**
      * Does semantic analysis on an array access expression
      * Verifies that the target expression evaluates to an ArrayType and that 
@@ -41,18 +44,6 @@ public class ArrayAccessExpr extends Expr {
         this.type = ((ArrayType) array.getType()).getBaseType();
     }
 
-    /**
-     * Prints the array access operator "[]" and recursively prints the array and index expressions
-     * @param indent string used to format the AST visually
-     */
-    @Override
-    public void print(String indent) {
-        System.out.println(indent + "[]");
-        if (array != null) array.print(indent + "  ");
-        if (index != null) index.print(indent + "  ");
-    }
-
-
     @Override
     public boolean isLValue() {
         return true;
@@ -64,8 +55,7 @@ public class ArrayAccessExpr extends Expr {
     }
 
     @Override
-    public <T> T accept(Visitor<T> v) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'accept'");
+    public <T> T accept(Visitor<T> v) throws Exception {
+        return v.visit(this);
     }
 }

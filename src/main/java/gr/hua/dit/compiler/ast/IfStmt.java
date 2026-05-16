@@ -5,6 +5,7 @@ import gr.hua.dit.compiler.symbols.SymbolTable;
 import gr.hua.dit.compiler.types.BasicType;
 import gr.hua.dit.compiler.visitors.Visitor;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -23,29 +24,13 @@ public class IfStmt extends Stmt {
         this.elseStmt = elseStmt;
     }
 
-    /**
-     * Prints the "if" structure, including its condition, the "then" statements
-     * and the "else" if it exists
-     * @param indent string used to format the AST visually
-     */
-    @Override
-    public void print(String indent) {
-        System.out.println(indent + "if");
-        if (c != null) c.print(indent + "  ");
-        if (thenStmt != null && !thenStmt.isEmpty())
-            for (Stmt stmt : thenStmt) stmt.print(indent + "  ");
-        if (elseStmt != null) {
-            System.out.println(indent + "else");
-            if (elseStmt instanceof ASTNode) {
-                ((ASTNode) elseStmt).print(indent + "  ");
-            }
-            else if (elseStmt instanceof List) {
-                for (Object o: (List<?>) elseStmt) {
-                    ((ASTNode) o).print(indent + "  ");
-                }
-            }
-        }
+    public Expr getC() { return c; }
+    public List<Stmt> getThenStmt() {
+        if (thenStmt == null)
+            thenStmt = new ArrayList<>();
+        return thenStmt;
     }
+    public Object getElseStmt() { return elseStmt; }
 
     /**
      * Does semantic analysis on an if-statement
@@ -104,8 +89,7 @@ public class IfStmt extends Stmt {
     }
 
     @Override
-    public <T> T accept(Visitor<T> v) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'accept'");
+    public <T> T accept(Visitor<T> v) throws Exception {
+        return v.visit(this);
     }
 }

@@ -24,15 +24,6 @@ public class IntConstExpr extends Expr {
     }
 
     /**
-     * Prints the integer value of this node
-     * @param indent string used to format the AST visually
-     */
-    @Override
-    public void print(String indent) {
-        System.out.println(indent + value);
-    }
-
-    /**
      * Set the type field to the enum BasicType.Int
      * @param tbl The symbol table of the current scope
      * @throws SemanticException If an error occurs during literal resolution
@@ -43,8 +34,7 @@ public class IntConstExpr extends Expr {
     }
 
     @Override
-    public <T> T accept(Visitor<T> v) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'accept'");
+    public <T> T accept(Visitor<T> v) throws Exception {
+        return v.visit(this);
     }
 }

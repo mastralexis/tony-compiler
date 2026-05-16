@@ -27,7 +27,12 @@ public class Header extends ASTNode {
 
     public TypeNode getReturnType() { return returnType; }
     public String getName() { return name; }
-    public List<Formal> getFormals() { return formals; }
+    public List<Formal> getFormals() {
+        if (formals == null) {
+            formals = new ArrayList<>();
+        }
+        return formals;
+    }
     public void setDefinition(boolean isDef) { this.isDef = isDef; }
 
     /**
@@ -45,8 +50,8 @@ public class Header extends ASTNode {
         List<Boolean> paramRefs = new ArrayList<>();
         if (formals != null) {
             for (Formal formal : formals) {
-                if (formal.getNames() != null) {
-                    for (int i = 0; i < formal.getNames().size(); i++) {
+                if (formal.getVariableNames() != null) {
+                    for (int i = 0; i < formal.getVariableNames().size(); i++) {
                         paramTypes.add(formal.getType());
                         boolean isRef = formal.isReference();
                         paramRefs.add(isRef);
@@ -59,27 +64,8 @@ public class Header extends ASTNode {
         tbl.addFunction(name, funcType, isDef);
     }
 
-    /**
-     * Prints the function's name, return type, formals
-     * @param indent string used to format the AST visually
-     */
     @Override
-    public void print(String indent) {
-        System.out.println(indent + "Header: " + name);
-        if (returnType != null) {
-            returnType.print(indent + "  ");
-            System.out.println();
-        }
-        if (formals != null && !formals.isEmpty()) {
-            for (Formal formal : formals) {
-                if (formal != null) formal.print(indent + "  ");
-            }
-        }
-    }
-
-    @Override
-    public <T> T accept(Visitor<T> v) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'accept'");
+    public <T> T accept(Visitor<T> v) throws Exception {
+        return v.visit(this);
     }
 }

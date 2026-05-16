@@ -17,6 +17,8 @@ public class HeadExpr extends Expr {
      */
     public HeadExpr(Expr e) { this.e = e; }
 
+    public Expr getE() { return e; }
+
     /**
      * Semantic analysis
      * Verifies that the provided operand evaluates to a valid list type
@@ -34,19 +36,8 @@ public class HeadExpr extends Expr {
         this.type = ((ListType) e.getType()).getBaseType();
     }
 
-    /**
-     * Prints the "head: identifier and the list expression
-     * @param indent string used to format the AST visually
-     */
     @Override
-    public void print(String indent) {
-        System.out.println(indent + "head");
-        if (e != null) e.print(indent + "  ");
-    }
-
-    @Override
-    public <T> T accept(Visitor<T> v) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'accept'");
+    public <T> T accept(Visitor<T> v) throws Exception {
+        return v.visit(this);
     }
 }

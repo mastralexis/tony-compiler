@@ -17,14 +17,7 @@ public class StringConstExpr extends Expr {
      */
     public StringConstExpr(String value) { this.value = value; }
 
-    /**
-     * Prints the literal string value of this node
-     * @param indent string used to format the AST visually
-     */
-    @Override
-    public void print(String indent) {
-        System.out.println(indent + value);
-    }
+    public String getValue() { return value; }
 
     /**
      * Set the type field to an ArrayType with base type Char
@@ -40,8 +33,7 @@ public class StringConstExpr extends Expr {
     }
 
     @Override
-    public <T> T accept(Visitor<T> v) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'accept'");
+    public <T> T accept(Visitor<T> v) throws Exception {
+        return v.visit(this);
     }
 }

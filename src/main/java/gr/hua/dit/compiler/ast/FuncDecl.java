@@ -20,15 +20,7 @@ public class FuncDecl extends ASTNode {
         if (this.header != null) this.header.setDefinition(false);
     }
 
-    /**
-     * Prints the declaration structure and then the function header
-     * @param indent string used to format the AST visually
-     */
-    @Override
-    public void print(String indent) {
-        System.out.println(indent);
-        if (header != null) header.print(indent + "  ");
-    }
+    public Header getHeader() { return header; }
 
     /**
      * Semantic analysis
@@ -43,8 +35,7 @@ public class FuncDecl extends ASTNode {
     }
 
     @Override
-    public <T> T accept(Visitor<T> v) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'accept'");
+    public <T> T accept(Visitor<T> v) throws Exception {
+        return v.visit(this);
     }
 }

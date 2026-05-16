@@ -17,11 +17,7 @@ public class NotNode extends Expr {
      */
     public NotNode(Expr e) { this.e = e; }
 
-    @Override
-    public void print(String indent) {
-        System.out.println(indent + "not");
-        if (e != null) e.print(indent + "  ");
-    }
+    public Expr getE() { return e; }
 
     @Override
     public void sem(SymbolTable tbl) throws SemanticException {
@@ -30,8 +26,7 @@ public class NotNode extends Expr {
     }
 
     @Override
-    public <T> T accept(Visitor<T> v) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'accept'");
+    public <T> T accept(Visitor<T> v) throws Exception {
+        return v.visit(this);
     }
 }

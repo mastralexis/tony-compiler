@@ -24,17 +24,8 @@ public class AssignStmt extends Stmt {
         this.e = e;
     }
 
-    /**
-     * Prints the assignment operator
-     * and its left and right-hand side expressions
-     * @param indent string used to format the AST visually
-     */
-    @Override
-    public void print(String indent) {
-        System.out.println(indent + ":=");
-        if (var != null) var.print(indent + "  ");
-        if (e != null) e.print(indent + "  ");
-    }
+    public Expr getVar() { return var; }
+    public Expr getE() { return e; }
 
     /**
      * Semantic analysis on an assignment statement
@@ -60,8 +51,7 @@ public class AssignStmt extends Stmt {
     }
 
     @Override
-    public <T> T accept(Visitor<T> v) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'accept'");
+    public <T> T accept(Visitor<T> v) throws Exception {
+        return v.visit(this);
     }
 }

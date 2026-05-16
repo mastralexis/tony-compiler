@@ -17,6 +17,9 @@ public abstract class LogicalNode extends Expr {
         this.e2 = e2;
     }
 
+    public Expr getE1() { return e1; }
+    public Expr getE2() { return e2; }
+
     /**
      * Semantic analysis
      * Ensures that all operands evaluate to boolean

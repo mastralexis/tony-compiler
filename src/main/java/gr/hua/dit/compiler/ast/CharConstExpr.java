@@ -16,15 +16,7 @@ public class CharConstExpr extends Expr {
      * @param value The character stored as a String
      */
     public CharConstExpr(String value) { this.value = value; }
-
-    /**
-     * Prints the literal character inside of single quotes
-     * @param indent string used to format the AST visually
-     */
-    @Override
-    public void print(String indent) {
-        System.out.println(indent + "'" + value + "'");
-    }
+    public String getValue() { return value; }
 
     /**
      * Set the type field to the enum BasicType.Char
@@ -37,8 +29,7 @@ public class CharConstExpr extends Expr {
     }
 
     @Override
-    public <T> T accept(Visitor<T> v) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'accept'");
+    public <T> T accept(Visitor<T> v) throws Exception {
+        return v.visit(this);
     }
 }
