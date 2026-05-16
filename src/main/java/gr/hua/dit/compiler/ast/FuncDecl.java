@@ -1,7 +1,5 @@
 package gr.hua.dit.compiler.ast;
 
-import gr.hua.dit.compiler.errors.SemanticException;
-import gr.hua.dit.compiler.symbols.SymbolTable;
 import gr.hua.dit.compiler.visitors.Visitor;
 
 /**
@@ -21,18 +19,6 @@ public class FuncDecl extends ASTNode {
     }
 
     public Header getHeader() { return header; }
-
-    /**
-     * Semantic analysis
-     * It adds the function signature in the symbol table
-     * as declared but not yet defined
-     * @param tbl The symbol table of the current scope
-     * @throws SemanticException If a conflicting declaration already exists
-     */
-    @Override
-    public void sem(SymbolTable tbl) throws SemanticException {
-        if (header != null) { header.sem(tbl); }
-    }
 
     @Override
     public <T> T accept(Visitor<T> v) throws Exception {

@@ -30,6 +30,14 @@ public class SymbolTable {
         return scopes;
     }
 
+    public Scope getScope() {
+        return scopes.getFirst();
+    }
+
+    public void pushScope(Scope s) {
+        scopes.addFirst(s);
+    }
+
     public boolean isPrintSymbols() {
         return printSymbols;
     }

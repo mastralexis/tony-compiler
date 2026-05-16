@@ -27,29 +27,6 @@ public class AssignStmt extends Stmt {
     public Expr getVar() { return var; }
     public Expr getE() { return e; }
 
-    /**
-     * Semantic analysis on an assignment statement
-     * It verifies that the left-hand side is a valid, mutable L-Value
-     * and that both the left-hand and right-hand expressions evaluate to the exact same type
-     * @param tbl The symbol table of the current scope
-     * @throws SemanticException If the target is not an L-Value, is a string constant, or if there is a type mismatch
-     */
-    @Override
-    public void sem(SymbolTable tbl) throws SemanticException {
-        if (var != null) var.sem(tbl);
-        if (e != null) e.sem(tbl);
-        
-        if (!var.isLValue()) throw new SemanticException("The expression before ':=' must be a valid L-Value", this);
-        if (var.isStringConstant()) throw new SemanticException("Cannot assign a value to an element of a constant string", this);
-
-        Type varType = var.getType();
-        Type eType = e.getType();
-
-        if (varType == null || eType == null || !varType.equals(eType)) {
-             throw new SemanticException("Variable and the expression must be of the same type", this);
-        }
-    }
-
     @Override
     public <T> T accept(Visitor<T> v) throws Exception {
         return v.visit(this);

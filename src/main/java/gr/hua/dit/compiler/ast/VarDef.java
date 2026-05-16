@@ -3,9 +3,6 @@ package gr.hua.dit.compiler.ast;
 import java.util.ArrayList;
 import java.util.List;
 
-import gr.hua.dit.compiler.errors.SemanticException;
-import gr.hua.dit.compiler.symbols.SymbolTable;
-import gr.hua.dit.compiler.types.Type;
 import gr.hua.dit.compiler.visitors.Visitor;
 
 /**
@@ -28,22 +25,6 @@ public class VarDef extends ASTNode {
             varNames = new ArrayList<>();
         }
         return varNames;
-    }
-
-    /**
-     * Semantic analysis
-     * Adds the new variables into the current scope of the symbol table
-     * @param tbl The symbol table of the current scope
-     * @throws SemanticException If a variable name is already declared in the current scope
-     */
-    @Override
-    public void sem(SymbolTable tbl) throws SemanticException {
-        Type foundType = type.getType();
-        if (varNames != null) {
-            for (String name : varNames) {
-                tbl.addVariable(name, foundType);
-            }
-        }
     }
 
     @Override

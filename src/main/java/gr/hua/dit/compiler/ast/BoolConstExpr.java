@@ -14,16 +14,6 @@ public class BoolConstExpr extends Expr {
     public BoolConstExpr(boolean value) { this.value = value; }
     public boolean getValue() { return value; }
 
-    /**
-     * Set the type field to the enum BasicType.Bool
-     * @param tbl The symbol table of the current scope
-     * @throws SemanticException If an error occurs during literal resolution
-     */
-    @Override
-    public void sem(SymbolTable tbl) throws SemanticException {
-        this.type = BasicType.Bool;
-    }
-
     @Override
     public <T> T accept(Visitor<T> v) throws Exception {
         return v.visit(this);

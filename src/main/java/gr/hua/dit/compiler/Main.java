@@ -7,6 +7,8 @@ import gr.hua.dit.compiler.utils.ASTPrinter;
 import gr.hua.dit.compiler.utils.ArgumentParser;
 import gr.hua.dit.compiler.utils.SymbolTablePrinter;
 import gr.hua.dit.compiler.utils.TokenPrinter;
+import gr.hua.dit.compiler.visitors.ScopeChecker;
+import gr.hua.dit.compiler.visitors.TypeChecker;
 import java_cup.runtime.Symbol;
 
 import java.io.*;
@@ -25,39 +27,14 @@ public class Main {
     public static void main(String[] args) {
         ArgumentParser argParser = new ArgumentParser(args);
 
-        printSymbols = argParser.isPrintSymbols();
-        String fileName = argParser.getFileName();
-
         try {
-            Reader reader = new FileReader(fileName);
-            Lexer l = new Lexer(reader);
 
-            if (argParser.isPrintTokens()) {
-                TokenPrinter.printTokens(l);
-                return;
-            }
-
-            System.out.println("Compiling file: " + fileName);
-            Parser p = new Parser(l);
-            Symbol result = p.parse();
-            Program program = (Program) result.value;
-
-            if (argParser.isPrintAST()) ASTPrinter.print(program);
-
-            System.out.println("Semantic Analysis");
-            SymbolTable symbolTable = new SymbolTable();
-            symbolTable.setPrintSymbols(printSymbols);
-            program.sem(symbolTable);
-
-            if (printSymbols) {
-                System.out.println("GLOBAL SYMBOL TABLE");
-                SymbolTablePrinter.print(symbolTable);
-            }
-
+            Compiler compiler = new Compiler(argParser);
+            compiler.compile();
             System.out.println("Compilation completed");
             
         } catch (FileNotFoundException e) {
-            System.err.println("Error: File not found: " + fileName);
+            System.err.println("Error: File not found: " + argParser.getFileName());
             System.exit(1);
         } catch (SemanticException e) {
             System.err.println("Semantic Error: " + e.getMessage());

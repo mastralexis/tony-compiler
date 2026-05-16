@@ -1,7 +1,5 @@
 package gr.hua.dit.compiler.types;
 
-import gr.hua.dit.compiler.ast.TypeNode;
-
 public class BasicType extends Type {
 
     private enum BasicTypeEnum {

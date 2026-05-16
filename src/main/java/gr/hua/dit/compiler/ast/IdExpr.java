@@ -1,9 +1,5 @@
 package gr.hua.dit.compiler.ast;
 
-import gr.hua.dit.compiler.errors.SemanticException;
-import gr.hua.dit.compiler.symbols.EntryKind;
-import gr.hua.dit.compiler.symbols.SymbolEntry;
-import gr.hua.dit.compiler.symbols.SymbolTable;
 import gr.hua.dit.compiler.visitors.Visitor;
 
 /**
@@ -19,28 +15,6 @@ public class IdExpr extends Expr {
     public IdExpr(String name) { this.name = name; }
 
     public String getName() { return name; }
-
-    /**
-     * Semantic analysis on an identifier expression
-     * Looks up the identifier in the symbol table across scopes 
-     * and ensures it resolves to a valid variable or parameter
-     * Assigns the resolved type to this expression
-     * @param tbl The symbol table of the current scope
-     * @throws SemanticException If the identifier is undeclared or refers to a function
-     */
-    @Override
-    public void sem(SymbolTable tbl) throws SemanticException {
-        SymbolEntry entry = tbl.lookupRec(name);
-
-        if (entry != null) {
-            if (entry.getKind() == EntryKind.FUNCTION) {
-                throw new SemanticException("Identifier '" + name + "' refers to a function and cannot be used as a variable or expression.", this);
-            }
-            this.type = entry.getType();
-        } else {
-            throw new SemanticException("Undeclared id: " + name, this);
-        }
-    }
 
     @Override
     public boolean isLValue() {

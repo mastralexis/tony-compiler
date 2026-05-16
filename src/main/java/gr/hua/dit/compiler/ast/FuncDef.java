@@ -3,10 +3,7 @@ package gr.hua.dit.compiler.ast;
 import java.util.ArrayList;
 import java.util.List;
 
-import gr.hua.dit.compiler.errors.SemanticException;
-import gr.hua.dit.compiler.symbols.SymbolTable;
-import gr.hua.dit.compiler.types.Type;
-import gr.hua.dit.compiler.utils.SymbolTablePrinter;
+import gr.hua.dit.compiler.symbols.Scope;
 import gr.hua.dit.compiler.visitors.Visitor;
 
 /**
@@ -19,6 +16,7 @@ public class FuncDef extends ASTNode {
     private Header header;
     private List<ASTNode> localDefs;
     private List<Stmt> statements;
+    private Scope localScope;
 
     public FuncDef(Header header, List<ASTNode> localDefs, List<Stmt> statements) {
         this.header = header;
@@ -41,74 +39,9 @@ public class FuncDef extends ASTNode {
         return statements;
     }
 
-    public Header getHeader() {
-        return header;
-    }
-
-    /**
-     * Semantic analysis
-     * It opens a new scope, registering parameters and local definitions
-     * Analysis the functions's statements and ensures that functions with a declared type
-     * have a return statement
-     * @param tbl The Symbol table to manage the function's local scope
-     * @throws SemanticException If there are conflicting definitions or if a return is not guaranteed
-     */
-    @Override
-    public void sem(SymbolTable tbl) throws SemanticException {
-        if (header != null) header.sem(tbl);
-
-        tbl.openScope();
-
-        Type retType = (header != null && header.getReturnType() != null) ? header.getReturnType().getType() : null;
-        tbl.addVariable("@return_type", retType);
-
-        if (header != null && header.getFormals() != null) {
-            for (Formal formal : header.getFormals()) {
-                if (formal.getVariableNames() != null) {
-                    for (String paramName : formal.getVariableNames()) {
-                        tbl.addParameter(paramName, formal.getType(), formal.isReference());
-                    }
-                }
-            }
-        }
-        if (localDefs != null) {
-            for (ASTNode def : localDefs) {
-                if (def != null) def.sem(tbl);
-            }
-        }
-
-        if (statements != null) {
-            for (Stmt stmt : statements) {
-                if (stmt != null) stmt.sem(tbl);
-            }
-        }
-
-        if (header != null && header.getReturnType() != null) {
-            boolean hasReturn = false;
-            if (statements != null) {
-                for (Stmt stmt : statements) {
-                    if (stmt != null && stmt.guaranteesReturn()) {
-                        hasReturn = true;
-                        break;
-                    }
-                }
-            }
-            if (!hasReturn) {
-                throw new SemanticException("Function (" + header.getName() + 
-                    ") declares a return type but does not guarantee a return statement on all execution paths");
-            }
-        }
-
-        if (tbl.isPrintSymbols()) {
-            String funcName = (header != null) ? header.getName() : "main";
-            System.out.println("Symbol table of function: " + funcName);
-            SymbolTablePrinter.print(tbl);
-        }
-
-        tbl.checkUnresolvedFuntions();
-
-        tbl.closeScope();
-    }
+    public Header getHeader() { return header; }
+    public void setLocalScope(Scope s) { this.localScope = s; }
+    public Scope getLocalScope() { return localScope; }
 
     @Override
     public <T> T accept(Visitor<T> v) throws Exception {

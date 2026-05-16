@@ -1,7 +1,5 @@
 package gr.hua.dit.compiler.ast;
 
-import gr.hua.dit.compiler.errors.SemanticException;
-import gr.hua.dit.compiler.symbols.SymbolTable;
 import gr.hua.dit.compiler.visitors.Visitor;
 
 /**
@@ -21,22 +19,6 @@ public class CallStmt extends Stmt {
     }
 
     public CallExpr getCall() { return call; }
-
-    /**
-     * Semantic analysis on this standalone function call statement
-     * Validates the call and ensures the function does NOT return a value
-     * @param tbl The symbol table of the current scope.
-     * @throws SemanticException If the call is invalid or the function returns a value
-     */
-    @Override
-    public void sem(SymbolTable tbl) throws SemanticException {
-        if (call != null) {
-            call.validateCall(tbl);
-            if (call.getType() != null) {
-                throw new SemanticException("Function calls used as standalone statements must not return a value", this);
-            }
-        }
-    }
 
     @Override
     public <T> T accept(Visitor<T> v) throws Exception {

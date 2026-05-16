@@ -1,8 +1,5 @@
 package gr.hua.dit.compiler.ast;
 
-import gr.hua.dit.compiler.errors.SemanticException;
-import gr.hua.dit.compiler.symbols.SymbolTable;
-import gr.hua.dit.compiler.types.BasicType;
 import gr.hua.dit.compiler.visitors.Visitor;
 
 /**
@@ -17,16 +14,6 @@ public class CharConstExpr extends Expr {
      */
     public CharConstExpr(String value) { this.value = value; }
     public String getValue() { return value; }
-
-    /**
-     * Set the type field to the enum BasicType.Char
-     * @param tbl The symbol table of the current scope
-     * @throws SemanticException If an error occurs during literal resolution
-     */
-    @Override
-    public void sem(SymbolTable tbl) throws SemanticException {
-        this.type = BasicType.Char;
-    }
 
     @Override
     public <T> T accept(Visitor<T> v) throws Exception {

@@ -22,11 +22,4 @@ public abstract class ASTNode {
      * @return The visitor result
      */
     public abstract <T> T accept(Visitor<T> v) throws Exception;
-    
-    /**
-     * Do semantic analysis on this node
-     * @param tbl The symbol table of the nodes scope
-     * @throws SemanticException if a semantic rule is violated
-     */
-    public void sem(SymbolTable tbl) throws SemanticException {}
 }

@@ -30,19 +30,22 @@ mvn clean package
 ```
 
 ## Execution
-### Lexical Analysis
-To test the lexer:
-```bash
-java -jar target/compiler-0.0.2.jar -printTokens <path_to_tony_file>
+To run the full compiler pipeline:
+```shell
+java -jar target/compiler-0.0.2.jar <path_to_tony_file>
 ```
 
-### Syntax Analysis
-To test the parser:
-```bash
+### Optional Flags
+Lexical Analysis: 
+```shell
+java -jar target/compiler-0.0.2.jar -printTokens <path_to_tony_file>
+```
+Syntax Analysis: 
+```shell
 java -jar target/compiler-0.0.2.jar -printAST <path_to_tony_file>
 ```
-### Semantic Analysis
-```bash
+Semantic Analysis: 
+```shell
 java -jar target/compiler-0.0.2.jar -printSymbols <path_to_tony_file>
 ```
 

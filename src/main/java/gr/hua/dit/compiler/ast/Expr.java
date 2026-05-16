@@ -1,7 +1,5 @@
 package gr.hua.dit.compiler.ast;
 
-import gr.hua.dit.compiler.errors.SemanticException;
-import gr.hua.dit.compiler.symbols.*;
 import gr.hua.dit.compiler.types.Type;
 
 /**
@@ -13,25 +11,7 @@ public abstract class Expr extends ASTNode {
     public Type getType() {
         return type;
     }
-
-    /**
-     * Checks if this expr evaluates to the expected type
-     * @param tbl The symbol table of the current scope 
-     * @param expectedType The type this expression must evaulate to
-     * @throws SemanticException if the evaluated type doesnt much the expected type
-     */
-    public void typeCheck(SymbolTable tbl, Type expectedType) throws SemanticException {
-        this.sem(tbl);  
-        Type actualType = this.getType();
-
-        if (actualType == null) {
-            throw new SemanticException("Expected expression of type " + expectedType + ", but got void", this);
-        }
-
-        if (!this.getType().equals(expectedType)) {
-            throw new SemanticException("Different types: Expected " + expectedType + " and got " + this.getType(), this);
-        }
-    }
+    public void setType(Type type) { this.type = type; }
 
     /**
      * To check if this expr is LValue

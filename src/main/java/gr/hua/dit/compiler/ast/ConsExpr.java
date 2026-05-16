@@ -1,9 +1,5 @@
 package gr.hua.dit.compiler.ast;
 
-import gr.hua.dit.compiler.errors.SemanticException;
-import gr.hua.dit.compiler.symbols.SymbolTable;
-import gr.hua.dit.compiler.types.ListType;
-import gr.hua.dit.compiler.types.Type;
 import gr.hua.dit.compiler.visitors.Visitor;
 
 /**
@@ -24,35 +20,6 @@ public class ConsExpr extends Expr {
 
     public Expr getE1() { return e1; }
     public Expr getE2() { return e2; }
-
-    /**
-     * Semantic analysis
-     * Verifies that the right operand is a list of a specific type (or nil),
-     * and that the left operand (head) matches the base type of the right operand (tail)
-     * @param tbl The symbol table of the current scope
-     * @throws SemanticException If the right operand is not a list, or if the head and tail types do not match
-     */
-    @Override
-    public void sem(SymbolTable tbl) throws SemanticException {
-        e1.sem(tbl);
-        e2.sem(tbl);
-
-        if (!(e2.getType() instanceof ListType)) {
-            throw new SemanticException("Right of # must be a list", this);
-        }
-
-        Type baseTypeOfList = ((ListType) e2.getType()).getBaseType();
-        Type e1Type = e1.getType();
-
-        if (e1Type == null) {
-            throw new SemanticException("Cannot add a void expression to a list.", this);
-        }
-
-        if (baseTypeOfList != null && !e1.getType().equals(baseTypeOfList)) 
-            throw new SemanticException("item to be added to the list must be of the same type", this);
-
-        this.type = new ListType(e1Type);
-    }
 
     @Override
     public <T> T accept(Visitor<T> v) throws Exception {
