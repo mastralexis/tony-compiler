@@ -31,11 +31,11 @@ public class SymbolTable {
     }
 
     public Scope getScope() {
-        return scopes.getFirst();
+        return scopes.peek();
     }
 
     public void pushScope(Scope s) {
-        scopes.addFirst(s);
+        scopes.push(s);
     }
 
     public boolean isPrintSymbols() {
