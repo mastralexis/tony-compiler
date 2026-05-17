@@ -1,18 +1,34 @@
 package gr.hua.dit.compiler.visitors;
 
+import java.util.List;
+
 import gr.hua.dit.compiler.ast.*;
+import gr.hua.dit.compiler.symbols.EntryKind;
+import gr.hua.dit.compiler.symbols.SymbolEntry;
 import gr.hua.dit.compiler.symbols.SymbolTable;
 import gr.hua.dit.compiler.types.FuncType;
 import gr.hua.dit.compiler.types.Type;
+import gr.hua.dit.compiler.utils.SymbolTablePrinter;
 import gr.hua.dit.compiler.errors.*;
 
+/**
+ * It traverses the AST to build scopes, registers function signatures
+ * and checks that all identifiers and function calls are declrered before use
+ */
 public class ScopeChecker extends AbstractVisitor<Void> {
     private SymbolTable t;
 
-    public ScopeChecker() {
-        this.t = new SymbolTable();
+    public ScopeChecker(SymbolTable t) {
+        this.t = t;
     }
 
+    /**
+     * Validates that the program has a main function
+     * that accepts no parameters and returns nothing
+     * @param node The root node
+     * @return null
+     * @throws Exception If the main function is wrongly written
+     */
     @Override
     public Void visit(Program node) throws Exception {
         FuncDef mainFunc = node.getMainFunction();
@@ -35,6 +51,10 @@ public class ScopeChecker extends AbstractVisitor<Void> {
         return null;
     }
 
+    /**
+     * Pushes a new local scope into the symbol table, registers params,
+     * analyzes the function body and pops the scope on exit
+     */
     @Override
     public Void visit(FuncDef node) throws Exception {
         if (node.getHeader() != null) {
@@ -67,6 +87,13 @@ public class ScopeChecker extends AbstractVisitor<Void> {
 
         t.checkUnresolvedFuntions();
         node.setLocalScope(t.getScope());
+
+        // check if printSymbols flag was passed so it can print the scope before it pushes out
+        if (t.isPrintSymbols()) {
+            System.out.println("\n === Symbol Table inside function: " + node.getHeader().getName() + " ===");
+            SymbolTablePrinter.print(t);
+        }
+
         t.closeScope();
 
         return null;
@@ -80,10 +107,16 @@ public class ScopeChecker extends AbstractVisitor<Void> {
         return null;
     }
 
+    /**
+     * Helper method to extract a function's param types and return types
+     * and register it into the current scope
+     * @param ifDef True if this is a definition, false if its a declaretion
+     * @throws SemanticException If a function with the same signature already exists in the current scope
+     */
     private void registerFunction(Header node, boolean isDef) throws SemanticException {
         Type retType = (node.getReturnType() != null) ? node.getReturnType().getType() : null;
-        java.util.List<Type> paramTypes = new java.util.ArrayList<>();
-        java.util.List<Boolean> paramRefs = new java.util.ArrayList<>();
+        List<Type> paramTypes = new java.util.ArrayList<>();
+        List<Boolean> paramRefs = new java.util.ArrayList<>();
 
         if (node.getFormals() != null) {
             for (Formal formal : node.getFormals()) {
@@ -271,22 +304,30 @@ public class ScopeChecker extends AbstractVisitor<Void> {
         return null;
     }
 
+    /**
+     * Looks up a variable id in a symbol table
+     * @throws SemanticException If the id is undeclared or refers to a function instead of a variable
+     */
     @Override
     public Void visit(IdExpr node) throws Exception {
-        gr.hua.dit.compiler.symbols.SymbolEntry entry = t.lookupRec(node.getName());
+        SymbolEntry entry = t.lookupRec(node.getName());
         if (entry == null) {
             throw new SemanticException("Undeclared identifier: " + node.getName(), node);
         }
-        if (entry.getKind() == gr.hua.dit.compiler.symbols.EntryKind.FUNCTION) {
+        if (entry.getKind() == EntryKind.FUNCTION) {
             throw new SemanticException("Identifier '" + node.getName() + "' refers to a function and cannot be used as a variable.", node);
         }
         return null;
     }
 
+    /**
+     * Looks up a function call on the symbol table
+     * @throws SemanticException If the function is undeclared or the id refers to a variable instead of a function
+     */
     @Override
     public Void visit(CallExpr node) throws Exception {
-        gr.hua.dit.compiler.symbols.SymbolEntry entry = t.lookupRec(node.getId());
-        if (entry == null || entry.getKind() != gr.hua.dit.compiler.symbols.EntryKind.FUNCTION) {
+        SymbolEntry entry = t.lookupRec(node.getId());
+        if (entry == null || entry.getKind() != EntryKind.FUNCTION) {
             throw new SemanticException("Undeclared function: " + node.getId(), node);
         }
         if (node.getArgs() != null) {
