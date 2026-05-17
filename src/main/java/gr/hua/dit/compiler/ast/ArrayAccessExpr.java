@@ -1,9 +1,5 @@
 package gr.hua.dit.compiler.ast;
 
-import gr.hua.dit.compiler.errors.SemanticException;
-import gr.hua.dit.compiler.symbols.SymbolTable;
-import gr.hua.dit.compiler.types.ArrayType;
-import gr.hua.dit.compiler.types.BasicType;
 import gr.hua.dit.compiler.visitors.Visitor;
 
 /**

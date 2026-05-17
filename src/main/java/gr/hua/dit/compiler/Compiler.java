@@ -57,7 +57,7 @@ public class Compiler {
         SymbolTable typeCheckTable = new SymbolTable();
         program.accept(new TypeChecker(typeCheckTable));
 
-        System.out.println("Semantic Analysis Phase 3: Control Flow Analysis");
+        System.out.println("Semantic Analysis: Control Flow Analysis");
         program.accept(new ReturnChecker());
 
         if (args.isPrintSymbols()) {

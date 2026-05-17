@@ -1,15 +1,7 @@
 package gr.hua.dit.compiler;
 
-import gr.hua.dit.compiler.ast.Program;
 import gr.hua.dit.compiler.errors.SemanticException;
-import gr.hua.dit.compiler.symbols.SymbolTable;
-import gr.hua.dit.compiler.utils.ASTPrinter;
 import gr.hua.dit.compiler.utils.ArgumentParser;
-import gr.hua.dit.compiler.utils.SymbolTablePrinter;
-import gr.hua.dit.compiler.utils.TokenPrinter;
-import gr.hua.dit.compiler.visitors.ScopeChecker;
-import gr.hua.dit.compiler.visitors.TypeChecker;
-import java_cup.runtime.Symbol;
 
 import java.io.*;
 
@@ -28,7 +20,6 @@ public class Main {
         ArgumentParser argParser = new ArgumentParser(args);
 
         try {
-
             Compiler compiler = new Compiler(argParser);
             compiler.compile();
             System.out.println("Compilation completed");
