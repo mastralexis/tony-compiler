@@ -194,7 +194,7 @@ public class TypeChecker extends AbstractVisitor<Type> {
             }
         }
         
-        if (fType.getResult().isEmpty()) {
+        if (!fType.getResult().isPresent()) {
             node.setType(null);
             return null;
         }
