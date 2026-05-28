@@ -1,35 +1,30 @@
 package gr.hua.dit.compiler.ast;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 
 import gr.hua.dit.compiler.visitors.Visitor;
 
 /**
- * Represents yje signature of a function in the AST
+ * Represents the signature of a function in the AST
  * It contains the functions return type, name and formal parameters
  */
 public class Header extends ASTNode {
-    private TypeNode returnType;
+    private Optional<TypeNode> returnType;
     private String name;
     private List<Formal> formals;
-    private boolean isDef;
 
     public Header(TypeNode returnType, String name, List<Formal> formals) {
-        this.returnType = returnType;
+        this.returnType = Optional.ofNullable(returnType);
         this.name = name;
-        this.formals = formals;
+        this.formals = (formals != null) ? formals : Collections.emptyList();
     }
 
-    public TypeNode getReturnType() { return returnType; }
+    public Optional<TypeNode> getReturnType() { return returnType; }
     public String getName() { return name; }
-    public List<Formal> getFormals() {
-        if (formals == null) {
-            formals = new ArrayList<>();
-        }
-        return formals;
-    }
-    public void setDefinition(boolean isDef) { this.isDef = isDef; }
+    public List<Formal> getFormals() { return formals; }
 
     @Override
     public <T> T accept(Visitor<T> v) throws Exception {

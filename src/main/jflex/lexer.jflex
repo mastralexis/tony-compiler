@@ -2,6 +2,7 @@ package gr.hua.dit.compiler;
 
 import java.io.*;
 import java_cup.runtime.Symbol;
+import gr.hua.dit.compiler.errors.LexicalException;
 
 %%
 
@@ -95,8 +96,7 @@ escSq =      \\[ntr0\\\'\"]|\\x[0-9a-fA-F]{2}   // start with a backslash follow
 {d}+            {
                     try { return createSymbol(Symbols.T_num, Integer.valueOf(yytext())); } 
                     catch (NumberFormatException e) {
-                            System.err.println("Error: Integer out of bounds at line " + (yyline+1) + ": " + yytext());
-                            System.exit(1);
+                            throw new RuntimeException("Error: Integer out of bounds at line " + (yyline+1) + ": " + yytext());
                     }
                 }
 
@@ -122,6 +122,5 @@ escSq =      \\[ntr0\\\'\"]|\\x[0-9a-fA-F]{2}   // start with a backslash follow
 \"([^\"\n\r\\]|{escSq})*\" { return createSymbol(Symbols.T_string_const, yytext()); }
 
 [^]   {
-        System.err.println("Illegal character: " + yytext() + " at line " + (yyline+1));
-        System.exit(1);
+        throw new LexicalException("Illegal character '" + yytext() + "'", yyline + 1, yycolumn + 1);
       }

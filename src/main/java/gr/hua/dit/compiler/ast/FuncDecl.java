@@ -15,7 +15,6 @@ public class FuncDecl extends ASTNode {
      */
     public FuncDecl(Header header) { 
         this.header = header; 
-        if (this.header != null) this.header.setDefinition(false);
     }
 
     public Header getHeader() { return header; }

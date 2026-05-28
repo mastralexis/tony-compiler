@@ -8,8 +8,9 @@ import gr.hua.dit.compiler.visitors.Visitor;
 
 /**
  * Represents a function definition in the AST
- * It consists of a header, optional local definitions
+ * It contains the function signature, local definitions inside the function
  * and a list of statements that represent the function body
+ * and holds the local Scope of variables that exist inside the function
  */
 public class FuncDef extends ASTNode {
 
@@ -22,7 +23,6 @@ public class FuncDef extends ASTNode {
         this.header = header;
         this.localDefs = localDefs;
         this.statements = statements;
-        if (this.header != null) this.header.setDefinition(true);
     }
 
     public List<ASTNode> getLocalDefs() {

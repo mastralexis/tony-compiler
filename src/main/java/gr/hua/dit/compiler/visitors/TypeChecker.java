@@ -88,7 +88,7 @@ public class TypeChecker extends AbstractVisitor<Type> {
 
     // ------- Constant Expressions ---------
     // Assign them there type and return it
-    @Override public Type visit(IntConstExpr node) throws Exception { node.setType(BasicType.Int); ;return BasicType.Int; }
+    @Override public Type visit(IntConstExpr node) throws Exception { node.setType(BasicType.Int); return BasicType.Int; }
     @Override public Type visit(BoolConstExpr node) throws Exception { node.setType(BasicType.Bool); return BasicType.Bool; }
     @Override public Type visit(CharConstExpr node) throws Exception { node.setType(BasicType.Char); return BasicType.Char; }
 
@@ -194,12 +194,14 @@ public class TypeChecker extends AbstractVisitor<Type> {
             }
         }
         
-        if (fType.getResult() == null) {
-            throw new TypeException("Procedure (" + node.getId() + ") does not return a value and cannot be used as an expression.", node);
+        if (fType.getResult().isEmpty()) {
+            node.setType(null);
+            return null;
         }
 
-        node.setType(fType.getResult());
-        return fType.getResult();
+        Type returnType = fType.getResult().get();
+        node.setType(returnType);
+        return returnType;
     }
 
     /**
@@ -212,7 +214,7 @@ public class TypeChecker extends AbstractVisitor<Type> {
             SymbolEntry entry = t.lookupRec(node.getCall().getId());
             FuncType fType = (FuncType) entry.getType();
             node.getCall().accept(this);
-            if (fType.getResult() != null) {
+            if (fType.getResult().isPresent()) {
                 throw new SemanticException("Function calls used as standalone statements must not return a value", node);
             }
         }

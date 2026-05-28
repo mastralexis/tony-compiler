@@ -1,5 +1,6 @@
 package gr.hua.dit.compiler.visitors;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import gr.hua.dit.compiler.ast.*;
@@ -38,10 +39,10 @@ public class ScopeChecker extends AbstractVisitor<Void> {
 
         Header h = mainFunc.getHeader();
         if (h != null) {
-            if (h.getReturnType() != null) {
+            if (h.getReturnType().isPresent()) {
                 throw new SemanticException("The main program must not return a result");
             }
-            if (h.getFormals() != null && !h.getFormals().isEmpty()) {
+            if (!h.getFormals().isEmpty()) {
                 throw new SemanticException("The main program must not accept parameters");
             }
         }
@@ -63,11 +64,15 @@ public class ScopeChecker extends AbstractVisitor<Void> {
 
         t.openScope();
 
-        Type retType = (node.getHeader() != null && node.getHeader().getReturnType() != null) 
-                ? node.getHeader().getReturnType().getType() : null;
+        Type retType = null;
+        if (node.getHeader() != null) {
+            retType = node.getHeader().getReturnType()
+                    .map(TypeNode::getType)
+                    .orElse(null);
+        }
         t.addVariable("@return_type", retType);
 
-        if (node.getHeader() != null && node.getHeader().getFormals() != null) {
+        if (node.getHeader() != null) {
             for (Formal formal : node.getHeader().getFormals()) {
                 if (formal.getVariableNames() != null) {
                     for (String paramName : formal.getVariableNames()) {
@@ -110,25 +115,25 @@ public class ScopeChecker extends AbstractVisitor<Void> {
     /**
      * Helper method to extract a function's param types and return types
      * and register it into the current scope
-     * @param ifDef True if this is a definition, false if its a declaretion
+     * @param isDef True if this is a definition, false if its a declaretion
      * @throws SemanticException If a function with the same signature already exists in the current scope
      */
     private void registerFunction(Header node, boolean isDef) throws SemanticException {
-        Type retType = (node.getReturnType() != null) ? node.getReturnType().getType() : null;
-        List<Type> paramTypes = new java.util.ArrayList<>();
-        List<Boolean> paramRefs = new java.util.ArrayList<>();
+        Type retType = node.getReturnType()
+                .map(TypeNode::getType)
+                .orElse(null);
+        List<Type> paramTypes = new ArrayList<>();
+        List<Boolean> paramRefs = new ArrayList<>();
 
-        if (node.getFormals() != null) {
-            for (Formal formal : node.getFormals()) {
-                if (formal.getVariableNames() != null) {
-                    for (int i = 0; i < formal.getVariableNames().size(); i++) {
-                        paramTypes.add(formal.getType());
-                        paramRefs.add(formal.isReference());
-                    }
+        for (Formal formal : node.getFormals()) {
+            if (formal.getVariableNames() != null) {
+                for (int i = 0; i < formal.getVariableNames().size(); i++) {
+                    paramTypes.add(formal.getType());
+                    paramRefs.add(formal.isReference());
                 }
             }
         }
-        
+
         FuncType funcType = new FuncType(paramTypes, retType, paramRefs);
         t.addFunction(node.getName(), funcType, isDef);
     }
@@ -262,8 +267,8 @@ public class ScopeChecker extends AbstractVisitor<Void> {
             Object elseStmt = node.getElseStmt();
             if (elseStmt instanceof ASTNode) {
                 ((ASTNode) elseStmt).accept(this);
-            } else if (elseStmt instanceof java.util.List) {
-                for (Object o : (java.util.List<?>) elseStmt) {
+            } else if (elseStmt instanceof List) {
+                for (Object o : (List<?>) elseStmt) {
                     if (o instanceof ASTNode) ((ASTNode) o).accept(this);
                 }
             }
@@ -386,7 +391,4 @@ public class ScopeChecker extends AbstractVisitor<Void> {
         if (node.getE() != null) node.getE().accept(this);
         return null;
     }
-
-
-
 }

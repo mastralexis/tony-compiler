@@ -16,10 +16,7 @@ public class IdExpr extends Expr {
 
     public String getName() { return name; }
 
-    @Override
-    public boolean isLValue() {
-        return true;
-    }
+    @Override public boolean isLValue() { return true; }
 
     @Override
     public <T> T accept(Visitor<T> v) throws Exception {

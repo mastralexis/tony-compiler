@@ -49,15 +49,12 @@ public class ASTPrintVisitor implements Visitor<Void> {
         System.out.println(currentIndent + "Header: " + node.getName());
         increaseIndent();
 
-            if (node.getReturnType() != null) {
-                node.getReturnType().accept(this);
-            }
-            if (node.getFormals() != null && !node.getFormals().isEmpty()) {
-                for (Formal formal : node.getFormals()) {
-                    if (formal != null) 
-                        formal.accept(this);
-                }
-            }
+            node.getReturnType().ifPresent(returnType -> {
+                try { returnType.accept(this); }
+                catch (Exception e) { throw new RuntimeException(e); }
+            });
+
+            for (Formal f : node.getFormals()) f.accept(this);
 
         decreaseIndent();
         return null;

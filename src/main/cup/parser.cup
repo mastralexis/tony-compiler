@@ -4,6 +4,8 @@ import java_cup.runtime.*;
 import gr.hua.dit.compiler.ast.*;
 import java.util.List;
 import java.util.ArrayList;
+import java.lang.Exception;
+import gr.hua.dit.compiler.errors.SyntaxException;
 
 /* Inject the lexer into the parser */
 parser code {:
@@ -14,11 +16,36 @@ parser code {:
     }
 
     /**
-     * Helper to line and column to the node and return it
+     * Helper method that attaches line and column data to an ASTNode
+     * @param node The AST node being constructed
+     * @param line The line number from the CUP left symbol
+     * @param col  The column number from the CUP right symbol
+     * @return     The annotated AST node
      */
     private <T extends ASTNode> T makeNode(T node, int line, int col) {
         node.setPos(line, col);
         return node;
+    }
+
+    /**
+     * Overrides CUP's default syntax error handler
+     */
+    @Override
+    public void syntax_error(Symbol cur_token) { }
+
+    /**
+     * Overrides CUP's unrecoverable error handler to throw the SyntaxException.
+     */
+    @Override
+    public void unrecovered_syntax_error(Symbol cur_token) throws Exception {
+        String tokenName = (cur_token.sym < Symbols.terminalNames.length)
+                            ? Symbols.terminalNames[cur_token.sym]
+                            : "UNKNOWN";
+        throw new SyntaxException(
+            "Unexpected token <" + tokenName + ">",
+            cur_token.left,
+            cur_token.right
+        );
     }
 :}
 
@@ -32,8 +59,10 @@ terminal T_nilq, T_not, T_or, T_ref, T_return, T_skip, T_tail, T_true;
 
 terminal Integer T_num;
 terminal String  T_id, T_char_const, T_string_const;
-terminal UMINUS;
+terminal UMINUS; // fake token used for unary minus precedence
+terminal UNARY;
 
+// The nodes of the AST
 non terminal Program program;
 non terminal FuncDef func_def;
 non terminal Header header;
@@ -62,11 +91,11 @@ non terminal ASTNode def_i;
 precedence left T_or;
 precedence left T_and;
 precedence right T_not;
-precedence nonassoc T_eq, T_neq, T_lt, T_gt, T_le, T_ge;
-precedence right T_pound;
+precedence nonassoc T_eq, T_neq, T_lt, T_gt, T_le, T_ge;    // they don't chain
+precedence right T_pound;                                   // List cons is right associated
 precedence left T_plus, T_minus;
 precedence left T_times, T_div, T_mod;
-precedence right UMINUS;
+precedence right UNARY;                                    // Unary operations binds the tightest
 
 /* Grammar */
 start with program;
@@ -136,8 +165,8 @@ expr ::= atom:a                                 {: RESULT = a;                  
        | T_num:n                                {: RESULT = makeNode(new IntConstExpr(n), nleft, nright);       :}
        | T_char_const:c                         {: RESULT = makeNode(new CharConstExpr(c), cleft, cright);      :}
        | T_lpar expr:e T_rpar                   {: RESULT = e;                        :}
-       | T_plus:p expr:e                        {: RESULT = makeNode(new UnaryPlusNode(e), pleft, pright);      :} %prec UMINUS
-       | T_minus:m expr:e                       {: RESULT = makeNode(new UnaryMinusNode(e), mleft, mright);     :} %prec UMINUS
+       | T_plus:p expr:e                        {: RESULT = makeNode(new UnaryPlusNode(e), pleft, pright);      :} %prec UNARY
+       | T_minus:m expr:e                       {: RESULT = makeNode(new UnaryMinusNode(e), mleft, mright);     :} %prec UNARY
        | T_not:nt expr:e                        {: RESULT = makeNode(new NotNode(e), ntleft, ntright);          :}
        | expr:e1 T_plus expr:e2                 {: RESULT = makeNode(new AddNode(e1, e2), e1left, e1right);     :}
        | expr:e1 T_minus expr:e2                {: RESULT = makeNode(new SubNode(e1, e2), e1left, e1right);     :}

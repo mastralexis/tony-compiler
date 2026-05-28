@@ -1,5 +1,12 @@
 package gr.hua.dit.compiler.utils;
 
+/**
+ * Parses command-line arguments to configure the compiler's execution flags
+ * Supports flags for debugging
+ *      -printTokens: Printing Tokens
+ *      -printAST: Printing a basic AST representation
+ *      -printSymbols: Prints the Symbol Table after Semantic Analysis
+ */
 public class ArgumentParser {
     private boolean printTokens = false;
     private boolean printAST = false;
@@ -14,14 +21,23 @@ public class ArgumentParser {
         for (String arg : args) {
             if (arg.equals("-printTokens")) {
                 printTokens = true;
-            } else if (arg.equals("-printAST")) {
+            }
+            else if (arg.equals("-printAST")) {
                 printAST = true;
-            } else if (arg.equals("-printSymbols")) {
+            }
+            else if (arg.equals("-printSymbols")) {
                 printSymbols = true;
-            } else if (arg.startsWith("-")) {
+            }
+            else if (arg.startsWith("-")) {
                 System.err.println("Warning: Unknown flag " + arg);
-            } else {
-                fileName = arg; // assuming the last arg without a dash is the file
+            }
+            else {
+                if (fileName == null) {
+                    fileName = arg;
+                }
+                else {
+                    System.err.println("Warning: Multiple files specified. Ignoring " + arg);
+                }
             }
         }
 

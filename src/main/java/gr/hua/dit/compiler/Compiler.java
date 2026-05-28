@@ -6,7 +6,6 @@ import gr.hua.dit.compiler.utils.ASTPrinter;
 import gr.hua.dit.compiler.utils.ArgumentParser;
 import gr.hua.dit.compiler.utils.SymbolTablePrinter;
 import gr.hua.dit.compiler.utils.TokenPrinter;
-import gr.hua.dit.compiler.visitors.ReturnChecker;
 import gr.hua.dit.compiler.visitors.ScopeChecker;
 import gr.hua.dit.compiler.visitors.TypeChecker;
 import java_cup.runtime.Symbol;
@@ -16,8 +15,9 @@ import java.io.Reader;
 
 /**
  * This class hosts the compilation process
- * It reads the tony file and generates tokens, 
- * from the tokens it builds the ast and does semantic analysis on the ast
+ *      It reads the tony file and generates tokens,
+ *      from the tokens it builds the AST
+ *      Does Semantic Analysis on the AST ( Scope Building, Type Checking )
  */
 public class Compiler {
     private ArgumentParser args;
@@ -30,12 +30,12 @@ public class Compiler {
 
     public void compile() throws Exception {
         Program program = parseFile();
-        if (program == null) return;
+        if (program == null) return; // if -printTokens is selected stop here
         analyzeSemantics(program);
     }
 
     /**
-     * Performs lexical and syntax analysis on the input file.
+     * Performs lexical and syntax analysis on the input file
      * Generates tokens and builds the AST
      * @return The root of the AST, or null if -printTokens flag was given
      * @throws Exception If a parser errors cccurs
@@ -56,25 +56,21 @@ public class Compiler {
 
         if (args.isPrintAST()) ASTPrinter.print(program);
         return program;
-
     }
 
     /**
-     * Does semantic analysis on the AST (only scope checking for now)
+     * Does semantic analysis on the AST
      * @param program The program node of the ast
      * @throws Exception If a semantic error occurs
      */
     private void analyzeSemantics(Program program) throws Exception {
-        System.out.println("Semantic Analysis: Scope Checking");
         globalSymbolTable.setPrintSymbols(args.isPrintSymbols());
+
+        System.out.println("Semantic Analysis: Scope Checking");
         program.accept(new ScopeChecker(globalSymbolTable));
 
         System.out.println("Semantic Analysis: Type Checking");
-        SymbolTable typeCheckTable = new SymbolTable();
-        program.accept(new TypeChecker(typeCheckTable));
-
-        System.out.println("Semantic Analysis: Control Flow Analysis");
-        program.accept(new ReturnChecker());
+        program.accept(new TypeChecker(globalSymbolTable));
 
         if (args.isPrintSymbols()) {
             System.out.println("--- GLOBAL SYMBOL TABLE ---");
