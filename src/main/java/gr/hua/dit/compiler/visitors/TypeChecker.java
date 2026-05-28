@@ -8,6 +8,10 @@ import gr.hua.dit.compiler.symbols.SymbolTable;
 import gr.hua.dit.compiler.types.*;
 import gr.hua.dit.compiler.errors.*;
 
+/**
+ * The TypeChecker ensures type safety in the program
+ * It requires the ScopeChecker to have run so it has access to the SymbolTable
+ */
 public class TypeChecker extends AbstractVisitor<Type> {
 
     private SymbolTable t;
@@ -16,59 +20,77 @@ public class TypeChecker extends AbstractVisitor<Type> {
         this.t = t;
     }
 
+    /**
+     * The entry point of the type checking
+     * It starts the traversal from the main function
+     */
     @Override
     public Type visit(Program node) throws Exception {
         if (node.getMainFunction() != null) node.getMainFunction().accept(this);
         return null;
     }
 
+    /**
+     * Visits a function definition
+     * It pushes the pre-built local scope into the symbol table, visits all local definitions
+     * checks the statements, and then pops the scope
+     */
     @Override
     public Type visit(FuncDef node) throws Exception {
-        if (node.getHeader() != null) {
-            registerFunction(node.getHeader(), true);
-        }
+        t.pushScope(node.getLocalScope());   // load the scope made by the ScopeChecker
 
-        t.pushScope(node.getLocalScope());
-
+        // call accept for any nested function
         for (ASTNode def : node.getLocalDefs()) {
             if (def != null) def.accept(this);
         }
 
+        // call accept for the code of the function
         for (Stmt stmt : node.getStatements()) {
             if (stmt != null) stmt.accept(this);
         }
-
-        t.closeScope();
+        t.closeScope(); // remove the scope on exit
         return null;
     }
 
+    /**
+     * Return null because there is no expressions to check the type
+     */
     @Override
     public Type visit(VarDef node) throws Exception {
-        Type foundType = node.getType().getType();
-        if (node.getVarNames() != null) {
-            for (String name : node.getVarNames()) {
-                t.addVariable(name, foundType);
-            }
-        }
         return null;
     }
 
+    /**
+     * Same as VarDef
+     */
+    @Override
+    public Type visit(FuncDecl node) throws Exception {
+        return null;
+    }
+
+    // ------------ Binary operation methods -----------------
+    // Check if the two operands follow the rules
     @Override public Type visit(AddNode node) throws Exception { return checkNumericOp(node.getE1(), node.getE2(), node); }
     @Override public Type visit(SubNode node) throws Exception { return checkNumericOp(node.getE1(), node.getE2(), node); }
     @Override public Type visit(MultNode node) throws Exception { return checkNumericOp(node.getE1(), node.getE2(), node); }
     @Override public Type visit(DivNode node) throws Exception { return checkNumericOp(node.getE1(), node.getE2(), node); }
     @Override public Type visit(ModNode node) throws Exception { return checkNumericOp(node.getE1(), node.getE2(), node); }
-    @Override public Type visit(IntConstExpr node) throws Exception { node.setType(BasicType.Int); ;return BasicType.Int; }
-    @Override public Type visit(BoolConstExpr node) throws Exception { node.setType(BasicType.Bool); return BasicType.Bool; }
-    @Override public Type visit(CharConstExpr node) throws Exception { node.setType(BasicType.Char); return BasicType.Char; }
+
     @Override public Type visit(EqNode node) throws Exception { return checkRelationalOp(node.getE1(), node.getE2(), node); }
     @Override public Type visit(NeqNode node) throws Exception { return checkRelationalOp(node.getE1(), node.getE2(), node); }
     @Override public Type visit(LtNode node) throws Exception { return checkRelationalOp(node.getE1(), node.getE2(), node); }
     @Override public Type visit(GtNode node) throws Exception { return checkRelationalOp(node.getE1(), node.getE2(), node); }
     @Override public Type visit(LeNode node) throws Exception { return checkRelationalOp(node.getE1(), node.getE2(), node); }
     @Override public Type visit(GeNode node) throws Exception { return checkRelationalOp(node.getE1(), node.getE2(), node); }
+
     @Override public Type visit(AndNode node) throws Exception { return checkLogicalOp(node.getE1(), node.getE2(), node); }
     @Override public Type visit(OrNode node) throws Exception { return checkLogicalOp(node.getE1(), node.getE2(), node); }
+
+    // ------- Constant Expressions ---------
+    // Assign them there type and return it
+    @Override public Type visit(IntConstExpr node) throws Exception { node.setType(BasicType.Int); ;return BasicType.Int; }
+    @Override public Type visit(BoolConstExpr node) throws Exception { node.setType(BasicType.Bool); return BasicType.Bool; }
+    @Override public Type visit(CharConstExpr node) throws Exception { node.setType(BasicType.Char); return BasicType.Char; }
 
     @Override public Type visit(StringConstExpr node) throws Exception {
         Type t = new ArrayType(BasicType.Char);
@@ -77,11 +99,27 @@ public class TypeChecker extends AbstractVisitor<Type> {
     }
 
     @Override public Type visit(NilExpr node) throws Exception {
-        Type t = new ListType(null);
+        Type t = new ListType(null); // nil is represented as an empty list of null type
         node.setType(t);
         return t;
     }
 
+
+    /**
+     * Validates an exit statement by checking if:
+     *      It is inside a void procedure
+     */
+    @Override
+    public Type visit(ExitStmt node) throws Exception {
+        SymbolEntry expectedRet = t.lookupRec("@return_type");
+        if (expectedRet != null && expectedRet.getType() != null) {
+            throw new TypeException("Cannot use (exit) in a function that returns a value.", node);
+        }
+        return null;
+    }
+
+    // ---------- Unary Operation -----------
+    // Evaluate the single child expression and enforce its type
     @Override
     public Type visit(UnaryPlusNode node) throws Exception {
         Type t = node.getE().accept(this);
@@ -99,12 +137,32 @@ public class TypeChecker extends AbstractVisitor<Type> {
     }
 
     @Override
+    public Type visit(NotNode node) throws Exception {
+        Type t = node.getE().accept(this);
+        if (t == null || !t.equals(BasicType.Bool)) {
+            throw new TypeException("Operand of (not) must be a boolean", node);
+        }
+        node.setType(BasicType.Bool);
+        return BasicType.Bool;
+    }
+
+    /**
+     * Looks up a variable in the SymbolTable to find its type
+     */
+    @Override
     public Type visit(IdExpr node) throws Exception {
         SymbolEntry entry = t.lookupRec(node.getName());
         node.setType(entry.getType());
         return entry.getType();
     }
 
+    /**
+     * Validates a function call used as an expression by checking if:
+     * the function exists in the Symbol Table,
+     * the number and the types of provided arguments match the expected parameters,
+     * a parameter is based by reference
+     * @return The type of the value the function returns
+     */
     @Override
     public Type visit(CallExpr node) throws Exception {
         SymbolEntry entry = t.lookupRec(node.getId());
@@ -139,10 +197,15 @@ public class TypeChecker extends AbstractVisitor<Type> {
         if (fType.getResult() == null) {
             throw new TypeException("Procedure (" + node.getId() + ") does not return a value and cannot be used as an expression.", node);
         }
+
         node.setType(fType.getResult());
         return fType.getResult();
     }
 
+    /**
+     * Validates a function call used as a statement ( without assignment to anything ) by checking if:
+     * the function call itself ... and the function doesnt return a anything
+     */
     @Override
     public Type visit(CallStmt node) throws Exception {
         if (node.getCall() != null) {
@@ -156,6 +219,13 @@ public class TypeChecker extends AbstractVisitor<Type> {
         return null;
     }
 
+    /**
+     * Validates an assignment statement by visiting both left and right sides to evaluate their types and ensure that
+     * The left side must be a valid memory location ( variable or array access ),
+     * the left side cannot be an element of a constant string,
+     * the left and right cannot be null
+     * and finally the type of the left side must exactly be the type of the right side expression
+     */
     @Override
     public Type visit(AssignStmt node) throws Exception {
         if (!node.getVar().isLValue()) throw new SemanticException("The expression before ':=' must be a valid L-Value", node);
@@ -170,6 +240,12 @@ public class TypeChecker extends AbstractVisitor<Type> {
         return null;
     }
 
+    /**
+     * Validates accessing an element from an array
+     * It checks if the index inside the brackets is an int
+     * and that the variable being accessed is actually an array
+     * @return resultType The base type of the array
+     */
     @Override
     public Type visit(ArrayAccessExpr node) throws Exception {
         Type arrayType = node.getArray().accept(this);
@@ -186,6 +262,11 @@ public class TypeChecker extends AbstractVisitor<Type> {
         return resultType;
     }
 
+    /**
+     * Validates the creation of a new array
+     * Checks if the size of the array is an int
+     * @return resultType A new ArrayType containing the specified base type
+     */
     @Override
     public Type visit(NewExpr node) throws Exception {
         Type sizeType = node.getE().accept(this);
@@ -197,6 +278,13 @@ public class TypeChecker extends AbstractVisitor<Type> {
         return resultType;
     }
 
+    /**
+     * Validates the cons operator by
+     * checking if the right operand is a list,
+     * the left operand is not void
+     * and the left operand must be the same type as the list's base type
+     * @return resultType The resulting ListType
+     */
     @Override
     public Type visit(ConsExpr node) throws Exception {
         Type headType = node.getE1().accept(this);
@@ -218,6 +306,10 @@ public class TypeChecker extends AbstractVisitor<Type> {
         return resultType;
     }
 
+    /**
+     * Validates the nil? operand by checking that the operand is a list
+     * @return a Boolean
+     */
     @Override
     public Type visit(NilqNode node) throws Exception {
         Type listType = node.getE().accept(this);
@@ -226,6 +318,11 @@ public class TypeChecker extends AbstractVisitor<Type> {
         return BasicType.Bool;
     }
 
+    /**
+     * Validates the head operand by checking if the operand is a list
+     * and the list is not empty
+     * @return The base type of the list
+     */
     @Override
     public Type visit(HeadExpr node) throws Exception {
         Type listType = node.getE().accept(this);
@@ -237,6 +334,11 @@ public class TypeChecker extends AbstractVisitor<Type> {
         return base;
     }
 
+    /**
+     * Validates the tail operand by checking if the operand is a list
+     * and the list is not empty
+     * @return listType The type of the list
+     */
     @Override
     public Type visit(TailNode node) throws Exception {
         Type listType = node.getE().accept(this);
@@ -248,6 +350,10 @@ public class TypeChecker extends AbstractVisitor<Type> {
         return listType;
     }
 
+    /**
+     * Validates an If statement by checking if a condition evaluates to a boolean
+     * Then visits all the statements inside the then adn else blocks
+     */
     @Override
     public Type visit(IfStmt node) throws Exception {
         if (node.getC() != null) {
@@ -274,6 +380,10 @@ public class TypeChecker extends AbstractVisitor<Type> {
         return null;
     }
 
+    /**
+     * Validates a for statement by visiting the init statements,
+     * ensures if the loop condition evaluates to a bool and then visites the body
+     */
     @Override
     public Type visit(ForStmt node) throws Exception {
         if (node.getInit() != null) {
@@ -296,6 +406,12 @@ public class TypeChecker extends AbstractVisitor<Type> {
         return null;
     }
 
+    /**
+     * Validates a return statement inside a function by checking if:
+     *      it is inside the function scope
+     *      isnt used inside a void procedure
+     *      the return type is the same as in the expected function return type
+     */
     @Override
     public Type visit(ReturnStmt node) throws Exception {
         SymbolEntry expectedRet = t.lookupRec("@return_type");
@@ -322,6 +438,16 @@ public class TypeChecker extends AbstractVisitor<Type> {
         return null;
     }
 
+    /**
+     * Validates arithmetic binary operations
+     * Enforces that both child operands evaluate to integer types
+     * @param e1 The left operand
+     * @param e2 The right operand
+     * @param node The parent expression node being evaluated
+     * @return BasicType.Int If it was validated successfully
+     * @throws SemanticException If an operand is void
+     * @throws TypeException If type mismatch occurs
+     */
     private Type checkNumericOp(Expr e1, Expr e2, Expr node) throws Exception {
         Type t1 = e1.accept(this);
         Type t2 = e2.accept(this);
@@ -336,6 +462,15 @@ public class TypeChecker extends AbstractVisitor<Type> {
         return BasicType.Int;
     }
 
+    /**
+     * Validates relational binary operations
+     * Enforces type equivalence between operands and restricts operations exclusively to basic primitive types
+     * @param e1 The left operand expression
+     * @param e2 The right operand expression
+     * @param node The parent expression node being evaluated
+     * @return BasicType.Bool upon successful validation
+     * @throws TypeException If operands lack type equivalence or are not basic types
+     */
     private Type checkRelationalOp(Expr e1, Expr e2, Expr node) throws Exception {
         Type t1 = e1.accept(this);
         Type t2 = e2.accept(this);
@@ -353,6 +488,14 @@ public class TypeChecker extends AbstractVisitor<Type> {
         return BasicType.Bool;
     }
 
+    /**
+     * Validates logical binary operations
+     * Enforces that both child operands evaluate strictly to boolean types
+     * @param e1 The left operand expression
+     * @param e2 The right operand expression
+     * @param node The parent expression node being evaluated
+     * @return BasicType.Bool upon successful validation
+     */
     private Type checkLogicalOp(Expr e1, Expr e2, Expr node) throws Exception {
         Type t1 = e1.accept(this);
         Type t2 = e2.accept(this);
@@ -365,32 +508,5 @@ public class TypeChecker extends AbstractVisitor<Type> {
         }
         node.setType(BasicType.Bool);
         return BasicType.Bool;
-    }
-
-    private void registerFunction(Header node, boolean isDef) throws SemanticException {
-        Type retType = (node.getReturnType() != null) ? node.getReturnType().getType() : null;
-        java.util.List<Type> paramTypes = new java.util.ArrayList<>();
-        java.util.List<Boolean> paramRefs = new java.util.ArrayList<>();
-
-        if (node.getFormals() != null) {
-            for (Formal formal : node.getFormals()) {
-                if (formal.getVariableNames() != null) {
-                    for (int i = 0; i < formal.getVariableNames().size(); i++) {
-                        paramTypes.add(formal.getType());
-                        paramRefs.add(formal.isReference());
-                    }
-                }
-            }
-        }
-        FuncType funcType = new FuncType(paramTypes, retType, paramRefs);
-        t.addFunction(node.getName(), funcType, isDef);
-    }
-
-    @Override
-    public Type visit(FuncDecl node) throws Exception {
-        if (node.getHeader() != null) {
-            registerFunction(node.getHeader(), false);
-        }
-        return null;
     }
 }
