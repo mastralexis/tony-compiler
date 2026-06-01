@@ -10,6 +10,7 @@
   <name>compiler-lab02</name>
 
   <properties>
+      <ow2-asm.version>9.7</ow2-asm.version>
       <java.version>1.8</java.version>
       <jflex.version>1.9.0</jflex.version>
       <java-cup.version>11b-20160615-2</java-cup.version>
@@ -35,6 +36,11 @@
         <groupId>com.github.vbmacher</groupId>
         <artifactId>java-cup-runtime</artifactId>
         <version>${java-cup.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.ow2.asm</groupId>
+        <artifactId>asm</artifactId>
+        <version>${ow2-asm.version}</version>
       </dependency>
   </dependencies>
 
