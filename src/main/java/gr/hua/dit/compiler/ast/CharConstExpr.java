@@ -6,14 +6,14 @@ import gr.hua.dit.compiler.visitors.Visitor;
  * Represents a character literal expression
  */
 public class CharConstExpr extends Expr {
-    private String value;
+    private char value;
 
     /**
      * Constructor
      * @param value The character stored as a String
      */
-    public CharConstExpr(String value) { this.value = value; }
-    public String getValue() { return value; }
+    public CharConstExpr(char value) { this.value = value; }
+    public char getValue() { return value; }
 
     @Override
     public <T> T accept(Visitor<T> v) throws Exception {

@@ -118,7 +118,32 @@ escSq =      \\[ntr0\\\'\"]|\\x[0-9a-fA-F]{2}   // start with a backslash follow
 <COMMENT> [^]    {}
 <COMMENT> <<EOF>> { System.err.println("Error: Unclosed comment at end of file"); System.exit(1); }
 
-\'([^\'\\\n\r]|{escSq})\'  { return createSymbol(Symbols.T_char_const, yytext()); }
+\'([^\'\\\n\r]|{escSq})\'  { 
+    String text = yytext();
+    String inner = text.substring(1, text.length() - 1);
+    char c;
+    
+    if (inner.length() == 1) {
+        c = inner.charAt(0);
+    } else {
+        // escape sequences
+        switch (inner.charAt(1)) {
+            case 'n':  c = '\n'; break;
+            case 't':  c = '\t'; break;
+            case 'r':  c = '\r'; break;
+            case '0':  c = '\0'; break;
+            case '\\': c = '\\'; break;
+            case '\'': c = '\''; break;
+            case '"':  c = '\"'; break;
+            case 'x':  // hex \xnn
+                c = (char) Integer.parseInt(inner.substring(2), 16);
+                break;
+            default:   c = inner.charAt(1);
+        }
+    }
+    // return a Character object to the parser
+    return createSymbol(Symbols.T_char_const, Character.valueOf(c));
+}
 \"([^\"\n\r\\]|{escSq})*\" { return createSymbol(Symbols.T_string_const, yytext()); }
 
 [^]   {

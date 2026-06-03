@@ -58,7 +58,8 @@ terminal T_false, T_for, T_head, T_if, T_int, T_list, T_mod, T_new, T_nil;
 terminal T_nilq, T_not, T_or, T_ref, T_return, T_skip, T_tail, T_true;
 
 terminal Integer T_num;
-terminal String  T_id, T_char_const, T_string_const;
+terminal String  T_id, T_string_const;
+terminal Character T_char_const;
 terminal UMINUS; // fake token used for unary minus precedence
 terminal UNARY;
 
