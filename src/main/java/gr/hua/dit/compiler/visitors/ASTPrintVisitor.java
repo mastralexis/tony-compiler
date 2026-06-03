@@ -9,7 +9,7 @@ public class ASTPrintVisitor implements Visitor<Void> {
     private String currentIndent = "";  
 
     private void increaseIndent() { currentIndent += "  ";}
-    private void decreaseIndent() { currentIndent = currentIndent.substring(0, currentIndent.length());}
+    private void decreaseIndent() { currentIndent = currentIndent.substring(0, currentIndent.length() - 2);}
 
     @Override
     public Void visit(Program node) throws Exception {
