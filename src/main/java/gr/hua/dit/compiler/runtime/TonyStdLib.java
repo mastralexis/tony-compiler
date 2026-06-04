@@ -3,7 +3,7 @@ package gr.hua.dit.compiler.runtime;
 import java.util.Scanner;
 
 /**
- * The Standard library for the Tony lang.
+ * The Standard library for the Tony lang
  * This class provides the Java implementation for all
  * builtin tony functions
  */
@@ -14,9 +14,9 @@ public class TonyStdLib {
     /**
      * Printing functions
      */
-    public static void puti(int n) { System.out.print(n); }
+    public static void puti(int n)     { System.out.print(n); }
     public static void putb(boolean b) { System.out.print(b); }
-    public static void putc(char c) { System.out.print(c); }
+    public static void putc(char c)    { System.out.print(c); }
     public static void puts(char[] s) {
         if (s == null) return;
         for (char c : s) {
@@ -48,7 +48,7 @@ public class TonyStdLib {
         s[lengthToCopy] = '\0';
     }
 
-    public static int abs(int n) { return Math.abs(n); }
+    public static int abs(int n)  { return Math.abs(n); }
     public static int ord(char c) { return (int) c; }
     public static char chr(int n) { return (char) n;}
 

@@ -11,6 +11,7 @@ public class ArgumentParser {
     private boolean printTokens = false;
     private boolean printAST = false;
     private boolean printSymbols = false;
+    private boolean buildJar = false;
     private String fileName = null;
 
     public ArgumentParser(String[] args) {
@@ -19,25 +20,14 @@ public class ArgumentParser {
         }
 
         for (String arg : args) {
-            if (arg.equals("-printTokens")) {
-                printTokens = true;
-            }
-            else if (arg.equals("-printAST")) {
-                printAST = true;
-            }
-            else if (arg.equals("-printSymbols")) {
-                printSymbols = true;
-            }
-            else if (arg.startsWith("-")) {
-                System.err.println("Warning: Unknown flag " + arg);
-            }
+            if (arg.equals("-printTokens")) printTokens = true;
+            else if (arg.equals("-printAST")) printAST = true;
+            else if (arg.equals("-printSymbols")) printSymbols = true;
+            else if (arg.equals("-jar")) buildJar = true;
+            else if (arg.startsWith("-")) System.err.println("Warning: Unknown flag " + arg);
             else {
-                if (fileName == null) {
-                    fileName = arg;
-                }
-                else {
-                    System.err.println("Warning: Multiple files specified. Ignoring " + arg);
-                }
+                if (fileName == null) fileName = arg;
+                else System.err.println("Warning: Multiple files specified. Ignoring " + arg);
             }
         }
 
@@ -48,12 +38,13 @@ public class ArgumentParser {
     }
 
     private void printUsageAndExit() {
-        System.err.println("Usage: java -jar compiler-0.0.2.jar [-printTokens] [-printAST] [-printSymbols] <input_file>");
+        System.err.println("Usage: java -jar compiler-0.0.2.jar [-printTokens] [-printAST] [-printSymbols] [-jar] <input_file>");
         System.exit(1);
     }
 
-    public boolean isPrintTokens() { return printTokens; }
-    public boolean isPrintAST() { return printAST; }
+    public boolean isPrintTokens()  { return printTokens; }
+    public boolean isPrintAST()     { return printAST; }
     public boolean isPrintSymbols() { return printSymbols; }
-    public String getFileName() { return fileName; }
+    public boolean isBuildJar()     { return buildJar;}
+    public String getFileName()     { return fileName; }
 }

@@ -30,6 +30,9 @@ public class Main {
         } catch (SemanticException e) {
             System.err.println("Semantic Error: " + e.getMessage());
             System.exit(1);
+        } catch (IOException e) {
+            System.err.println("IO Error: Failed to write .class file: " + e.getMessage());
+            System.exit(1);
         } catch (Exception e) {
             System.err.println("Error during execution: " + e.getMessage());
             e.printStackTrace();

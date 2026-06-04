@@ -6,12 +6,20 @@ import gr.hua.dit.compiler.utils.ASTPrinter;
 import gr.hua.dit.compiler.utils.ArgumentParser;
 import gr.hua.dit.compiler.utils.SymbolTablePrinter;
 import gr.hua.dit.compiler.utils.TokenPrinter;
+import gr.hua.dit.compiler.visitors.JavaASMGenerator;
 import gr.hua.dit.compiler.visitors.ScopeChecker;
 import gr.hua.dit.compiler.visitors.TypeChecker;
 import java_cup.runtime.Symbol;
 
+import java.io.File;
+import java.io.FileOutputStream;
 import java.io.FileReader;
+import java.io.InputStream;
 import java.io.Reader;
+import java.util.jar.Attributes;
+import java.util.jar.JarEntry;
+import java.util.jar.JarOutputStream;
+import java.util.jar.Manifest;
 
 /**
  * This class hosts the compilation process
@@ -32,6 +40,7 @@ public class Compiler {
         Program program = parseFile();
         if (program == null) return; // if -printTokens is selected stop here
         analyzeSemantics(program);
+        generateCode(program);
     }
 
     /**
@@ -76,5 +85,63 @@ public class Compiler {
             System.out.println("--- GLOBAL SYMBOL TABLE ---");
             SymbolTablePrinter.print(globalSymbolTable);
         }
+    }
+
+    /**
+     * Translates the AST into JVM bytecode and writes the .class file
+     * @param program The root node of the AST
+     * @throws Exception If an ASM or IO error occurs
+     */
+    private void generateCode(Program program) throws Exception {
+        System.out.println("Code Generation: Generating JVM Bytecode");
+
+        File sourceFile = new File(args.getFileName());
+        String className = sourceFile.getName();
+        if (className.lastIndexOf('.') > 0) className = className.substring(0, className.lastIndexOf('.'));
+        className = className.substring(0, 1).toUpperCase() + className.substring(1); // cap first letter
+        JavaASMGenerator gen = new JavaASMGenerator(className, globalSymbolTable);
+        program.accept(gen);
+
+        if (args.isBuildJar()) {
+            buildExecutableJar(className, gen.getBytecode());
+        } else {
+            String outputFileName = className + ".class";
+            gen.writeClass(outputFileName);
+            System.out.println("Successfully generated: " + outputFileName);
+        }
+    }
+
+    /**
+     * Bundles the user's compiled code AND the Tony Standard Library into one executable JAR
+     */
+    private void buildExecutableJar(String className, byte[] bytecode) throws Exception {
+        String jarName = className + ".jar";
+        
+        Manifest manifest = new Manifest();
+        manifest.getMainAttributes().put(Attributes.Name.MANIFEST_VERSION, "1.0");
+        manifest.getMainAttributes().put(Attributes.Name.MAIN_CLASS, className);
+
+        try (JarOutputStream jos = new JarOutputStream(new FileOutputStream(jarName), manifest)) {
+            
+            jos.putNextEntry(new JarEntry(className + ".class"));
+            jos.write(bytecode);
+            jos.closeEntry();
+
+            String stdLibPath = "gr/hua/dit/compiler/runtime/TonyStdLib.class";
+            InputStream stdLibStream = getClass().getClassLoader().getResourceAsStream(stdLibPath);
+            
+            if (stdLibStream == null) {
+                throw new Exception("Compiler Error: Could not locate TonyStdLib.class to bundle!");
+            }
+            
+            jos.putNextEntry(new JarEntry(stdLibPath));
+            byte[] buffer = new byte[1024];
+            int bytesRead;
+            while ((bytesRead = stdLibStream.read(buffer)) != -1) {
+                jos.write(buffer, 0, bytesRead);
+            }
+            jos.closeEntry();
+        }
+        System.out.println("Successfully generated Executable JAR: " + jarName);
     }
 }

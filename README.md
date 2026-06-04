@@ -36,17 +36,32 @@ java -jar target/compiler-0.0.2.jar <path_to_tony_file>
 ```
 
 ### Optional Flags
-Lexical Analysis: 
+Lexical Analysis:
 ```shell
 java -jar target/compiler-0.0.2.jar -printTokens <path_to_tony_file>
 ```
-Syntax Analysis: 
+Syntax Analysis:
 ```shell
 java -jar target/compiler-0.0.2.jar -printAST <path_to_tony_file>
 ```
-Semantic Analysis: 
+Semantic Analysis:
 ```shell
 java -jar target/compiler-0.0.2.jar -printSymbols <path_to_tony_file>
+```
+Executable JAR Generate (with standard Lib):
+```zsh
+java -jar target/compiler-0.0.2.jar -jar <path_to_tony_file>
+```
+
+### Running Compiled Programs
+If you compile without the -jar flag, you must include the classpath to the Tony Standard Library to run the .class file:
+```zsh
+java -cp ".:target/classes" ProgramName
+```
+
+If you compile with the -jar flag, the standard library is already bundled:
+```zsh
+java -jar ProgramName.jar
 ```
 
 ---
