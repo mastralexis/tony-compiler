@@ -22,29 +22,12 @@ public class SymbolTable {
         initTonyFunctions();
     }
 
-    /**
-     * Getter for SymbolTablePrinter
-     * @return scopes The scopes
-     */
-    public Deque<Scope> getScopes() {
-        return scopes;
-    }
+    public Deque<Scope> getScopes() { return scopes; } // SymbolTablePrinterSymbolTablePrinter
+    public Scope getScope() { return scopes.peek(); }
+    public void pushScope(Scope s) { scopes.push(s); }
 
-    public Scope getScope() {
-        return scopes.peek();
-    }
-
-    public void pushScope(Scope s) {
-        scopes.push(s);
-    }
-
-    public boolean isPrintSymbols() {
-        return printSymbols;
-    }
-
-    public void setPrintSymbols(boolean printSymbols) {
-        this.printSymbols = printSymbols;
-    }
+    public boolean isPrintSymbols() { return printSymbols; }
+    public void setPrintSymbols(boolean printSymbols) { this.printSymbols = printSymbols; }
 
     /**
      * Looks up a symbol only in the current scope

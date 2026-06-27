@@ -8,6 +8,8 @@ public class SymbolEntry {
     private EntryKind kind;
     private boolean isRef;
     private boolean isDefined;
+    private int depth;
+    private int frameIndex;
 
     public SymbolEntry(String name, Type type, EntryKind kind) {
         this.name = name;
@@ -31,6 +33,10 @@ public class SymbolEntry {
     public String getName() { return name; }
     public boolean isDefined() { return isDefined; }
     public void setDefined(boolean defined) { this.isDefined = defined; }
+    public int getDepth() { return depth; }
+    public void setDepth(int depth) { this.depth = depth; }
+    public int getFrameIndex() { return frameIndex; }
+    public void setFrameIndex(int frameIndex) { this.frameIndex = frameIndex; }
 
     @Override
     public String toString() {

@@ -122,22 +122,34 @@ public class Compiler {
         manifest.getMainAttributes().put(Attributes.Name.MAIN_CLASS, className);
 
         try (JarOutputStream jos = new JarOutputStream(new FileOutputStream(jarName), manifest)) {
-            
+            // write the compiled user class
             jos.putNextEntry(new JarEntry(className + ".class"));
             jos.write(bytecode);
             jos.closeEntry();
 
+            byte[] buffer = new byte[1024];
+            int bytesRead;
+
+            // bundle the Tony Standard Library
             String stdLibPath = "gr/hua/dit/compiler/runtime/TonyStdLib.class";
             InputStream stdLibStream = getClass().getClassLoader().getResourceAsStream(stdLibPath);
-            
             if (stdLibStream == null) {
                 throw new Exception("Compiler Error: Could not locate TonyStdLib.class to bundle!");
             }
-            
             jos.putNextEntry(new JarEntry(stdLibPath));
-            byte[] buffer = new byte[1024];
-            int bytesRead;
             while ((bytesRead = stdLibStream.read(buffer)) != -1) {
+                jos.write(buffer, 0, bytesRead);
+            }
+            jos.closeEntry();
+
+            // bundle the Tony Activation Record Frame
+            String framePath = "gr/hua/dit/compiler/runtime/TonyFrame.class";
+            InputStream frameStream = getClass().getClassLoader().getResourceAsStream(framePath);
+            if (frameStream == null) {
+                throw new Exception("Compiler Error: Could not locate TonyFrame.class to bundle!");
+            }
+            jos.putNextEntry(new JarEntry(framePath));
+            while ((bytesRead = frameStream.read(buffer)) != -1) {
                 jos.write(buffer, 0, bytesRead);
             }
             jos.closeEntry();

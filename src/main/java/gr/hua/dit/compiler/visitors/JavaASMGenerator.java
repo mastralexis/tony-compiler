@@ -1,5 +1,6 @@
 package gr.hua.dit.compiler.visitors;
 
+import java.util.List;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.util.HashMap;
@@ -21,6 +22,8 @@ public class JavaASMGenerator extends AbstractVisitor<Void> {
     private String className;
     private SymbolTable st;
     private boolean isNextFuncMain = false;
+    private int currentDepth = 0;
+    private int frameIndexCounter = 0;
 
     private Map<String, Integer> mL;
     private int counter = 1;
@@ -80,20 +83,35 @@ public class JavaASMGenerator extends AbstractVisitor<Void> {
 
     private String buildMethodDescriptor(String funcName) {
         SymbolEntry entry = st.lookupRec(funcName);
-        
+
         if (entry == null || !(entry.getType() instanceof FuncType)) {
             return "()V";
         }
-        
+
         FuncType type = (FuncType) entry.getType();
         StringBuilder desc = new StringBuilder("(");
-        
+        // if not StdLib function inject static link of the outer function
+        if (!isStandardLibraryFunction(funcName)) {
+            desc.append("Lgr/hua/dit/compiler/runtime/TonyFrame;");
+        }
+ 
         // Parse arguments
-        for (Type argType : type.getArgs()) {
-            desc.append(getDescriptorForType(argType));
+        List<Type> args = type.getArgs();
+        List<Boolean> refs = type.getRefs();
+
+        for (int i = 0; i < args.size(); i++) {
+            Type argType = args.get(i);
+            boolean isRef = refs.get(i);
+
+            String argDesc = getDescriptorForType(argType);
+
+            // if passed by reference put it in an array
+            if (isRef) argDesc = "[" + argDesc;
+
+            desc.append(argDesc);
         }
         desc.append(")");
-        
+
         // Parse return type
         if (type.getResult().isPresent())  desc.append(getDescriptorForType(type.getResult().get()));
         else desc.append("V");
@@ -201,6 +219,7 @@ public class JavaASMGenerator extends AbstractVisitor<Void> {
 
     @Override
     public Void visit(FuncDef node) throws Exception {
+        this.currentDepth++;
         boolean isMain = isNextFuncMain;
         isNextFuncMain = false;
 
@@ -210,50 +229,58 @@ public class JavaASMGenerator extends AbstractVisitor<Void> {
         String funcName = isMain ? "main" : originalName;
         String descriptor = isMain ? "([Ljava/lang/String;)V" : buildMethodDescriptor(funcName);
 
-        // save the previous state
         MethodVisitor previousMv = this.mv;
         Map<String, Integer> prevLocals = this.mL;
-        int prevCounter = this.counter;
+        int prevJvmCounter = this.counter;
+        int prevFrameCounter = this.frameIndexCounter;
 
-        // reset the state
+        // reset state for this function
         this.mL = new HashMap<>();
-        this.counter = isMain ? 1 : 0;  // main uses local variable slot 0 for String[] args
-        // enter scope
+        this.counter = 2;
+        this.frameIndexCounter = 0; // reset frame array index to 0
+
         st.pushScope(node.getLocalScope());
 
-        // open JVM method
         this.mv = cw.visitMethod(Opcodes.ACC_PUBLIC + Opcodes.ACC_STATIC, funcName, descriptor, null, null);
         this.mv.visitCode();
- 
-        // visit header
-        if (node.getHeader() != null) node.getHeader().accept(this);
 
-        // visit all the variables
-        for (ASTNode def : node.getLocalDefs()) {
+        // instanciate activation record
+        mv.visitTypeInsn(Opcodes.NEW, "gr/hua/dit/compiler/runtime/TonyFrame");
+        mv.visitInsn(Opcodes.DUP);
+
+        // load the parent frame (staticLink)
+        if (isMain) mv.visitInsn(Opcodes.ACONST_NULL);           // main has no parent
+        else        mv.visitVarInsn(Opcodes.ALOAD, 0); // hidden parameter is at JVM Slot 0
+ 
+        // allocate an array of 100 because we dont know how many locals are in the function
+        mv.visitIntInsn(Opcodes.BIPUSH, 100); 
+        mv.visitMethodInsn(Opcodes.INVOKESPECIAL, "gr/hua/dit/compiler/runtime/TonyFrame", "<init>", "(Lgr/hua/dit/compiler/runtime/TonyFrame;I)V", false);
+        // save the new TonyFrame into JVM Slot 1
+        mv.visitVarInsn(Opcodes.ASTORE, 1);
+
+        if (node.getHeader() != null) 
+            node.getHeader().accept(this);
+
+        for (ASTNode def : node.getLocalDefs()) 
             if (def instanceof VarDef) def.accept(this);
-        }
-        // visit the statements to insert the bytecode instructions
-        for (Stmt stmt : node.getStatements()) {
+
+        for (Stmt stmt : node.getStatements())  
             if (stmt != null) stmt.accept(this);
-        }
-        // if it's a void function insert the return instruction
-        if (isMain || node.getHeader().getReturnType().isEmpty()) {
-            this.mv.visitInsn(Opcodes.RETURN); 
-        }
-        // calculate the memory and close the main method 
+
+        if (isMain || node.getHeader().getReturnType().isEmpty()) this.mv.visitInsn(Opcodes.RETURN); 
+ 
         this.mv.visitMaxs(0, 0);
         this.mv.visitEnd();
 
-        // check for other functions inside main to do the same thing as before
-        for (ASTNode def : node.getLocalDefs()) {
+        for (ASTNode def : node.getLocalDefs())
             if (def instanceof FuncDef || def instanceof FuncDecl) def.accept(this);
-        }
 
-        // restore prev state and exit scope
         st.closeScope();
         this.mv = previousMv;
         this.mL = prevLocals;
-        this.counter = prevCounter;
+        this.counter = prevJvmCounter;
+        this.frameIndexCounter = prevFrameCounter;
+        this.currentDepth--;
         return null;
     }
 
@@ -279,7 +306,16 @@ public class JavaASMGenerator extends AbstractVisitor<Void> {
      */
     @Override
     public Void visit(Formal node) throws Exception {
-        for (String pName : node.getVariableNames()) mL.put(pName, newVar());
+        for (String pName : node.getVariableNames()) {
+            int index = frameIndexCounter++;
+            mL.put(pName, index);
+
+            SymbolEntry entry = st.lookupRec(pName);
+            if (entry != null) {
+                entry.setDepth(this.currentDepth);
+                entry.setFrameIndex(index);
+            }
+        }
         return null;
     }
 
@@ -289,7 +325,15 @@ public class JavaASMGenerator extends AbstractVisitor<Void> {
      */
     @Override
     public Void visit(VarDef node) throws Exception {
-        for (String vName : node.getVarNames()) mL.put(vName, newVar());
+        for (String vName : node.getVarNames()) {
+            int index = frameIndexCounter++;
+            mL.put(vName, index);
+            SymbolEntry entry = st.lookupRec(vName);
+            if (entry != null) {
+                entry.setDepth(this.currentDepth);
+                entry.setFrameIndex(index);
+            }
+        }
         return null;
     }
 
@@ -303,14 +347,30 @@ public class JavaASMGenerator extends AbstractVisitor<Void> {
         if (node.getVar() instanceof IdExpr) {
             IdExpr idNode = (IdExpr) node.getVar();
             String varName = idNode.getName();
-            node.getE().accept(this); // push the assigned value to the stack
+            SymbolEntry entry = st.lookupRec(varName);
 
-            Integer slot = mL.get(varName);
-            if (slot == null) {
-                throw new Exception("Variable " + varName + " used without being assigned a slot");
+            int depthDiff = this.currentDepth - entry.getDepth();
+            int frameIndex = entry.getFrameIndex();
+
+            mv.visitVarInsn(Opcodes.ALOAD, 1); // load the current Activation Record
+
+            // traverse up the static links
+            for (int i = 0; i < depthDiff; i++) {
+                mv.visitFieldInsn(
+                    Opcodes.GETFIELD,
+                    "gr/hua/dit/compiler/runtime/TonyFrame",
+                    "staticLink",
+                    "Lgr/hua/dit/compiler/runtime/TonyFrame;"
+                );
             }
-            // store the value in the local variable array
-            mv.visitVarInsn(getStoreOpCode(idNode.getType()), slot);
+
+            // get the locals array
+            mv.visitFieldInsn(Opcodes.GETFIELD, "gr/hua/dit/compiler/runtime/TonyFrame", "locals", "[I");
+
+            mv.visitIntInsn(Opcodes.BIPUSH, frameIndex);// push the array index
+            node.getE().accept(this);// evaluate right-hand expression
+
+            mv.visitInsn(Opcodes.IASTORE);// store it in the frame's array
         }
         // array assignment
         else if (node.getVar() instanceof ArrayAccessExpr) {
@@ -426,10 +486,86 @@ public class JavaASMGenerator extends AbstractVisitor<Void> {
     @Override
     public Void visit(CallExpr node) throws Exception {
         String funcName = node.getId();
-        // push all arguments
-        if (node.getArgs() != null) { for (Expr arg : node.getArgs()) if (arg!=null) arg.accept(this); }
+
+        SymbolEntry entry = st.lookupRec(funcName);
+        FuncType funcType = (FuncType) entry.getType();
+        List<Boolean> isRefList = funcType.getRefs();
+
+        // store temporary array slots and the original IdExpr nodes to use them during Copy-Out
+        List<Integer> tempArraySlots = new java.util.ArrayList<>();
+        List<IdExpr> refArgNodes = new java.util.ArrayList<>();
+
+        // process arguments before calling the function
+        if (node.getArgs() != null) {
+            for (int i = 0; i < node.getArgs().size(); i++) {
+                Expr arg = node.getArgs().get(i);
+                boolean isRef = (isRefList != null && i < isRefList.size() && isRefList.get(i));
+
+                if (isRef && arg instanceof IdExpr) {
+                    IdExpr idNode = (IdExpr) arg;
+
+                    // create (new type[1])
+                    mv.visitInsn(Opcodes.ICONST_1);
+                    mv.visitIntInsn(Opcodes.NEWARRAY, getPrimitiveArrayType(arg.getType()));
+
+                    int tempSlot = newVar();
+                    mv.visitVarInsn(Opcodes.ASTORE, tempSlot);
+
+                    // put the original variable's value into the first element of the array
+                    mv.visitVarInsn(Opcodes.ALOAD, tempSlot);
+                    mv.visitInsn(Opcodes.ICONST_0);
+
+                    // call arg.accept(this) instead of ILOAD! 
+                    arg.accept(this);
+
+                    mv.visitInsn(getArrayStoreOpcode(arg.getType()));
+
+                    // push the envelope array to the stack for the function to use
+                    mv.visitVarInsn(Opcodes.ALOAD, tempSlot);
+
+                    // save these for the Copy-Out later
+                    tempArraySlots.add(tempSlot);
+                    refArgNodes.add(idNode);
+                }
+                else {
+                    // normal parameter
+                    arg.accept(this);
+                }
+            }
+        }
+
+        // call the function
         String ownerClass = isStandardLibraryFunction(funcName) ? "gr/hua/dit/compiler/runtime/TonyStdLib" : this.className;
-        mv.visitMethodInsn(Opcodes.INVOKESTATIC, ownerClass, funcName, buildMethodDescriptor(funcName), false); // call the function
+        mv.visitMethodInsn(Opcodes.INVOKESTATIC, ownerClass, funcName, buildMethodDescriptor(funcName), false);
+
+        // run after the function finishes
+        for (int i = 0; i < tempArraySlots.size(); i++) {
+            int tempSlot = tempArraySlots.get(i);
+            IdExpr idNode = refArgNodes.get(i);
+            SymbolEntry varEntry = st.lookupRec(idNode.getName());
+            int depthDiff = this.currentDepth - varEntry.getDepth();
+            int frameIndex = varEntry.getFrameIndex();
+
+            // traverse to the correct TonyFrame
+            mv.visitVarInsn(Opcodes.ALOAD, 1); // load current frame
+            for (int d = 0; d < depthDiff; d++) {
+                mv.visitFieldInsn(Opcodes.GETFIELD, "gr/hua/dit/compiler/runtime/TonyFrame", "staticLink", "Lgr/hua/dit/compiler/runtime/TonyFrame;");
+            }
+            // get the locals array
+            mv.visitFieldInsn(Opcodes.GETFIELD, "gr/hua/dit/compiler/runtime/TonyFrame", "locals", "[I");
+
+            // push the frame index we want to write to
+            mv.visitIntInsn(Opcodes.BIPUSH, frameIndex);
+
+            // array[0]
+            mv.visitVarInsn(Opcodes.ALOAD, tempSlot);
+            mv.visitInsn(Opcodes.ICONST_0);
+            mv.visitInsn(getArrayLoadOpcode(idNode.getType()));
+
+            // store the value into the frame's local array
+            mv.visitInsn(Opcodes.IASTORE);
+        }
+
         return null;
     }
 
@@ -874,9 +1010,36 @@ public class JavaASMGenerator extends AbstractVisitor<Void> {
     @Override
     public Void visit(IdExpr node) throws Exception {
         String vName = node.getName();
-        Integer slot = mL.get(vName);
-        if (slot == null) throw new Exception("Variable (" + vName + ") used before assignment");
-        mv.visitVarInsn(getLoadOpcode(node.getType()), slot);
+        SymbolEntry entry = st.lookupRec(vName);
+        if (entry == null) throw new Exception("Variable (" + vName + ") used before assignment");
+
+        int depthDiff = this.currentDepth - entry.getDepth();
+        int frameIndex = entry.getFrameIndex();
+
+        mv.visitVarInsn(Opcodes.ALOAD, 1); // load current Activation Record
+
+        // traverse up the static links
+        for (int i = 0; i < depthDiff; i++) {
+            mv.visitFieldInsn(
+                Opcodes.GETFIELD,
+                "gr/hua/dit/compiler/runtime/TonyFrame",
+                "staticLink",
+                "Lgr/hua/dit/compiler/runtime/TonyFrame;"
+            );
+        }
+
+        // get the locals array
+        mv.visitFieldInsn(
+            Opcodes.GETFIELD,
+            "gr/hua/dit/compiler/runtime/TonyFrame",
+            "locals",
+            "[I"
+        );
+
+        // push the array index and load the value
+        mv.visitIntInsn(Opcodes.BIPUSH, frameIndex);
+        mv.visitInsn(Opcodes.IALOAD); 
+
         return null;
     }
 
