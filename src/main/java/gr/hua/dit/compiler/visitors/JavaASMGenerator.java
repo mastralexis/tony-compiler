@@ -663,9 +663,25 @@ public class JavaASMGenerator extends AbstractVisitor<Void> {
      */
     @Override
     public Void visit(AndNode node) throws Exception {
-        if (node.getE1() != null) node.getE1().accept(this);
-        if (node.getE2() != null) node.getE2().accept(this);
-        mv.visitInsn(Opcodes.IAND);
+        Label falseLabel = new Label();
+        Label endLabel = new Label();
+        if (node.getE1() != null) node.getE1().accept(this);    // eval left expr
+        mv.visitJumpInsn(Opcodes.IFEQ, falseLabel); // if top of stack is 0 then jump to falseLabel
+
+        if (node.getE2() != null) node.getE2().accept(this);    // eval right
+        mv.visitJumpInsn(Opcodes.IFEQ, falseLabel); // same as before
+
+        // if both where true push 1 and jump to endLabel
+        mv.visitInsn(Opcodes.ICONST_1);
+        mv.visitJumpInsn(Opcodes.GOTO, endLabel);
+
+        // define the labels
+        // if one of the exprs where false push 0 to the stack
+        mv.visitLabel(falseLabel);
+        mv.visitInsn(Opcodes.ICONST_0);
+
+        mv.visitLabel(endLabel);
+
         return null;
     }
 
@@ -674,9 +690,23 @@ public class JavaASMGenerator extends AbstractVisitor<Void> {
      */
     @Override
     public Void visit(OrNode node) throws Exception {
+        Label trueLabel = new Label();
+        Label endLabel = new Label();
+
         if (node.getE1() != null) node.getE1().accept(this);
+        mv.visitJumpInsn(Opcodes.IFNE, trueLabel);
+
         if (node.getE2() != null) node.getE2().accept(this);
-        mv.visitInsn(Opcodes.IOR);
+        mv.visitJumpInsn(Opcodes.IFNE, trueLabel);
+
+        mv.visitInsn(Opcodes.ICONST_0);
+        mv.visitJumpInsn(Opcodes.GOTO, endLabel);
+
+        mv.visitLabel(trueLabel);
+        mv.visitInsn(Opcodes.ICONST_1);
+
+        mv.visitLabel(endLabel);
+
         return null;
     }
 
