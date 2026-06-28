@@ -5,7 +5,8 @@ package gr.hua.dit.compiler.runtime;
  */
 public class TonyFrame {
     public TonyFrame staticLink; // outer function's activation record
-    public int[] locals;         // array holding all the locals variables for this function
+    public int[] intLocals;         // array holding all the locals variables for this function
+    public Object[] refLocals;
 
     /**
      * constructor
@@ -14,6 +15,7 @@ public class TonyFrame {
      */
     public TonyFrame(TonyFrame staticLink, int numLocals) {
         this.staticLink = staticLink;
-        this.locals = new int[numLocals];
+        this.intLocals = new int[numLocals];
+        this.refLocals = new Object[numLocals];
     }
 }

@@ -89,4 +89,31 @@ public class TonyStdLib {
         }
         if (destLen + i < trg.length) trg[destLen + i] = '\0';
     }
+
+    public static class TonyListNode {
+        public Object head;
+        public Object tail;
+        public TonyListNode(Object head, Object tail) {
+            this.head = head;
+            this.tail = tail;
+        }
+    }
+
+    public static Object cons(Object element, Object list) {
+        return new TonyListNode(element, list);
+    }
+
+    public static boolean isNil(Object list) {
+        return list == null;
+    }
+
+    public static Object head(Object list) {
+        if (list == null) throw new RuntimeException("Empty list error");
+        return ((TonyListNode) list).head;
+    }
+
+    public static Object tail(Object list) {
+        if (list == null) throw new RuntimeException("Empty list error");
+        return ((TonyListNode) list).tail;
+    }
 }

@@ -10,6 +10,8 @@ import org.objectweb.asm.ClassWriter;
 import org.objectweb.asm.Label;
 import org.objectweb.asm.MethodVisitor;
 import org.objectweb.asm.Opcodes;
+
+import java.util.ArrayList;
 import java.util.Arrays;
 
 import gr.hua.dit.compiler.ast.*;
@@ -112,7 +114,7 @@ public class JavaASMGenerator extends AbstractVisitor<Void> {
         }
         desc.append(")");
 
-        // Parse return type
+        // parse return type
         if (type.getResult().isPresent())  desc.append(getDescriptorForType(type.getResult().get()));
         else desc.append("V");
 
@@ -153,9 +155,12 @@ public class JavaASMGenerator extends AbstractVisitor<Void> {
      * Same as getStoreOpcode but for array assignments
      */
     private int getArrayStoreOpcode(Type t) {
-        if (t.equals(BasicType.Char)) return Opcodes.CASTORE;
-        if (t.equals(BasicType.Bool)) return Opcodes.CASTORE;
-        return Opcodes.IASTORE;
+        if (t instanceof BasicType) {
+            if (t.equals(BasicType.Char)) return Opcodes.CASTORE;
+            if (t.equals(BasicType.Bool)) return Opcodes.BASTORE;
+            return Opcodes.IASTORE;
+        }
+        return Opcodes.AASTORE;
     }
 
     /**
@@ -207,6 +212,25 @@ public class JavaASMGenerator extends AbstractVisitor<Void> {
         return Opcodes.ALOAD;
     }
 
+    private void pushInt(int val) {
+    switch (val) {
+        case 0: mv.visitInsn(Opcodes.ICONST_0); break;
+        case 1: mv.visitInsn(Opcodes.ICONST_1); break;
+        case 2: mv.visitInsn(Opcodes.ICONST_2); break;
+        case 3: mv.visitInsn(Opcodes.ICONST_3); break;
+        case 4: mv.visitInsn(Opcodes.ICONST_4); break;
+        case 5: mv.visitInsn(Opcodes.ICONST_5); break;
+        default:
+            if (val >= Byte.MIN_VALUE && val <= Byte.MAX_VALUE) {
+                mv.visitIntInsn(Opcodes.BIPUSH, val);
+            } else if (val >= Short.MIN_VALUE && val <= Short.MAX_VALUE) {
+                mv.visitIntInsn(Opcodes.SIPUSH, val);
+            } else {
+                mv.visitLdcInsn(val);
+            }
+        }
+    }
+
     /**
      * Just call the accept method of main()
      */
@@ -251,9 +275,16 @@ public class JavaASMGenerator extends AbstractVisitor<Void> {
         // load the parent frame (staticLink)
         if (isMain) mv.visitInsn(Opcodes.ACONST_NULL);           // main has no parent
         else        mv.visitVarInsn(Opcodes.ALOAD, 0); // hidden parameter is at JVM Slot 0
- 
+
+        int numLocals = node.getHeader() != null ? node.getHeader().getFormals().size() : 0;
+        for (ASTNode def : node.getLocalDefs()) {
+            if (def instanceof VarDef) {
+                numLocals += ((VarDef) def).getVarNames().size();
+            }
+        }
+
         // allocate an array of 100 because we dont know how many locals are in the function
-        mv.visitIntInsn(Opcodes.BIPUSH, 100); 
+        pushInt(numLocals);
         mv.visitMethodInsn(Opcodes.INVOKESPECIAL, "gr/hua/dit/compiler/runtime/TonyFrame", "<init>", "(Lgr/hua/dit/compiler/runtime/TonyFrame;I)V", false);
         // save the new TonyFrame into JVM Slot 1
         mv.visitVarInsn(Opcodes.ASTORE, 1);
@@ -261,10 +292,10 @@ public class JavaASMGenerator extends AbstractVisitor<Void> {
         if (node.getHeader() != null) 
             node.getHeader().accept(this);
 
-        for (ASTNode def : node.getLocalDefs()) 
+        for (ASTNode def : node.getLocalDefs())
             if (def instanceof VarDef) def.accept(this);
 
-        for (Stmt stmt : node.getStatements())  
+        for (Stmt stmt : node.getStatements())
             if (stmt != null) stmt.accept(this);
 
         if (isMain || node.getHeader().getReturnType().isEmpty()) this.mv.visitInsn(Opcodes.RETURN); 
@@ -365,9 +396,14 @@ public class JavaASMGenerator extends AbstractVisitor<Void> {
             }
 
             // get the locals array
-            mv.visitFieldInsn(Opcodes.GETFIELD, "gr/hua/dit/compiler/runtime/TonyFrame", "locals", "[I");
+            boolean isPrimitive = entry.getType() instanceof BasicType;
+            String arrayName = isPrimitive ? "intLocals" : "refLocals";
+            String arrayDesc = isPrimitive ? "[I" : "[Ljava/lang/Object;";
+            int loadOpcode = isPrimitive ? Opcodes.IALOAD : Opcodes.AALOAD;
+            int storeOpcode = isPrimitive ? Opcodes.IASTORE : Opcodes.AASTORE;
+            mv.visitFieldInsn(Opcodes.GETFIELD, "gr/hua/dit/compiler/runtime/TonyFrame", arrayName, arrayDesc);
 
-            mv.visitIntInsn(Opcodes.BIPUSH, frameIndex);// push the array index
+            pushInt(frameIndex);
             node.getE().accept(this);// evaluate right-hand expression
 
             mv.visitInsn(Opcodes.IASTORE);// store it in the frame's array
@@ -435,8 +471,8 @@ public class JavaASMGenerator extends AbstractVisitor<Void> {
             Object elseStmt = node.getElseStmt();
             if (elseStmt instanceof ASTNode) {
                 ((ASTNode) elseStmt).accept(this);
-            } else if (elseStmt instanceof java.util.List) {
-                for (Object o : (java.util.List<?>) elseStmt) {
+            } else if (elseStmt instanceof List) {
+                for (Object o : (List<?>) elseStmt) {
                     if (o instanceof ASTNode) ((ASTNode) o).accept(this);
                 }
             }
@@ -491,9 +527,8 @@ public class JavaASMGenerator extends AbstractVisitor<Void> {
         FuncType funcType = (FuncType) entry.getType();
         List<Boolean> isRefList = funcType.getRefs();
 
-        // store temporary array slots and the original IdExpr nodes to use them during Copy-Out
-        List<Integer> tempArraySlots = new java.util.ArrayList<>();
-        List<IdExpr> refArgNodes = new java.util.ArrayList<>();
+        List<Integer> tempArraySlots = new ArrayList<>();
+        List<Expr> refArgNodes = new ArrayList<>();
 
         // process arguments before calling the function
         if (node.getArgs() != null) {
@@ -503,67 +538,97 @@ public class JavaASMGenerator extends AbstractVisitor<Void> {
 
                 if (isRef && arg instanceof IdExpr) {
                     IdExpr idNode = (IdExpr) arg;
-
-                    // create (new type[1])
                     mv.visitInsn(Opcodes.ICONST_1);
-                    mv.visitIntInsn(Opcodes.NEWARRAY, getPrimitiveArrayType(arg.getType()));
-
+                    if (arg.getType() instanceof BasicType) {
+                        mv.visitIntInsn(Opcodes.NEWARRAY, getPrimitiveArrayType(arg.getType()));
+                    } else {
+                        // for arrays and lists, use an array of objects/references
+                        String desc = getDescriptorForType(arg.getType());
+                        mv.visitTypeInsn(Opcodes.ANEWARRAY, desc);
+                    }
                     int tempSlot = newVar();
                     mv.visitVarInsn(Opcodes.ASTORE, tempSlot);
 
-                    // put the original variable's value into the first element of the array
                     mv.visitVarInsn(Opcodes.ALOAD, tempSlot);
                     mv.visitInsn(Opcodes.ICONST_0);
-
-                    // call arg.accept(this) instead of ILOAD! 
                     arg.accept(this);
-
                     mv.visitInsn(getArrayStoreOpcode(arg.getType()));
-
-                    // push the envelope array to the stack for the function to use
                     mv.visitVarInsn(Opcodes.ALOAD, tempSlot);
 
-                    // save these for the Copy-Out later
                     tempArraySlots.add(tempSlot);
                     refArgNodes.add(idNode);
                 }
+                else if (isRef && arg instanceof ArrayAccessExpr) {
+                    ArrayAccessExpr arrArg = (ArrayAccessExpr) arg;
+                    mv.visitInsn(Opcodes.ICONST_1);
+                    mv.visitIntInsn(Opcodes.NEWARRAY, getPrimitiveArrayType(arg.getType()));
+                    int tempSlot = newVar();
+                    mv.visitVarInsn(Opcodes.ASTORE, tempSlot);
+
+                    mv.visitVarInsn(Opcodes.ALOAD, tempSlot);
+                    mv.visitInsn(Opcodes.ICONST_0);
+                    arg.accept(this); // pushes arr[index]
+                    mv.visitInsn(getArrayStoreOpcode(arg.getType()));
+
+                    mv.visitVarInsn(Opcodes.ALOAD, tempSlot);
+
+                    tempArraySlots.add(tempSlot);
+                    refArgNodes.add(arrArg);
+                }
                 else {
-                    // normal parameter
                     arg.accept(this);
                 }
             }
         }
 
-        // call the function
         String ownerClass = isStandardLibraryFunction(funcName) ? "gr/hua/dit/compiler/runtime/TonyStdLib" : this.className;
         mv.visitMethodInsn(Opcodes.INVOKESTATIC, ownerClass, funcName, buildMethodDescriptor(funcName), false);
 
         // run after the function finishes
         for (int i = 0; i < tempArraySlots.size(); i++) {
             int tempSlot = tempArraySlots.get(i);
-            IdExpr idNode = refArgNodes.get(i);
-            SymbolEntry varEntry = st.lookupRec(idNode.getName());
-            int depthDiff = this.currentDepth - varEntry.getDepth();
-            int frameIndex = varEntry.getFrameIndex();
+            Expr nodeExpr = refArgNodes.get(i);
 
-            // traverse to the correct TonyFrame
-            mv.visitVarInsn(Opcodes.ALOAD, 1); // load current frame
-            for (int d = 0; d < depthDiff; d++) {
-                mv.visitFieldInsn(Opcodes.GETFIELD, "gr/hua/dit/compiler/runtime/TonyFrame", "staticLink", "Lgr/hua/dit/compiler/runtime/TonyFrame;");
+            if (nodeExpr instanceof IdExpr) {
+                IdExpr idNode = (IdExpr) nodeExpr;
+                SymbolEntry varEntry = st.lookupRec(idNode.getName());
+                int depthDiff = this.currentDepth - varEntry.getDepth();
+                int frameIndex = varEntry.getFrameIndex();
+
+                mv.visitVarInsn(Opcodes.ALOAD, 1); // load current frame
+                for (int d = 0; d < depthDiff; d++) {
+                    mv.visitFieldInsn(Opcodes.GETFIELD, "gr/hua/dit/compiler/runtime/TonyFrame", "staticLink", "Lgr/hua/dit/compiler/runtime/TonyFrame;");
+                }
+
+                boolean isPrimitive = varEntry.getType() instanceof BasicType;
+                String arrayName = isPrimitive ? "intLocals" : "refLocals";
+                String arrayDesc = isPrimitive ? "[I" : "[Ljava/lang/Object;";
+                int storeOpcode = isPrimitive ? Opcodes.IASTORE : Opcodes.AASTORE;
+
+                mv.visitFieldInsn(Opcodes.GETFIELD, "gr/hua/dit/compiler/runtime/TonyFrame", arrayName, arrayDesc);
+                pushInt(frameIndex);
+
+                mv.visitVarInsn(Opcodes.ALOAD, tempSlot);
+                mv.visitInsn(Opcodes.ICONST_0);
+                mv.visitInsn(getArrayLoadOpcode(idNode.getType()));
+
+                mv.visitInsn(storeOpcode);
             }
-            // get the locals array
-            mv.visitFieldInsn(Opcodes.GETFIELD, "gr/hua/dit/compiler/runtime/TonyFrame", "locals", "[I");
+            else if (nodeExpr instanceof ArrayAccessExpr) {
+                ArrayAccessExpr arrNode = (ArrayAccessExpr) nodeExpr;
 
-            // push the frame index we want to write to
-            mv.visitIntInsn(Opcodes.BIPUSH, frameIndex);
+                // push array ref and index
+                arrNode.getArray().accept(this);
+                arrNode.getIndex().accept(this);
 
-            // array[0]
-            mv.visitVarInsn(Opcodes.ALOAD, tempSlot);
-            mv.visitInsn(Opcodes.ICONST_0);
-            mv.visitInsn(getArrayLoadOpcode(idNode.getType()));
+                // pull value from envelope
+                mv.visitVarInsn(Opcodes.ALOAD, tempSlot);
+                mv.visitInsn(Opcodes.ICONST_0);
+                mv.visitInsn(getArrayLoadOpcode(arrNode.getType()));
 
-            // store the value into the frame's local array
-            mv.visitInsn(Opcodes.IASTORE);
+                // store back into array
+                mv.visitInsn(getArrayStoreOpcode(arrNode.getType()));
+            }
         }
 
         return null;
@@ -1029,15 +1094,15 @@ public class JavaASMGenerator extends AbstractVisitor<Void> {
         }
 
         // get the locals array
-        mv.visitFieldInsn(
-            Opcodes.GETFIELD,
-            "gr/hua/dit/compiler/runtime/TonyFrame",
-            "locals",
-            "[I"
-        );
+        boolean isPrimitive = entry.getType() instanceof BasicType;
+        String arrayName = isPrimitive ? "intLocals" : "refLocals";
+        String arrayDesc = isPrimitive ? "[I" : "[Ljava/lang/Object;";
+        int loadOpcode = isPrimitive ? Opcodes.IALOAD : Opcodes.AALOAD;
+
+        mv.visitFieldInsn(Opcodes.GETFIELD, "gr/hua/dit/compiler/runtime/TonyFrame", arrayName, arrayDesc);
 
         // push the array index and load the value
-        mv.visitIntInsn(Opcodes.BIPUSH, frameIndex);
+        pushInt(frameIndex);
         mv.visitInsn(Opcodes.IALOAD); 
 
         return null;
