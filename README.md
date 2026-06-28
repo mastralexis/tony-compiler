@@ -13,8 +13,24 @@
 
 * `src/main/jflex/lexer.jflex`: The JFlex specification file containing the regular expressions for Tony's tokens.
 * `src/main/cup/parser.cup`: The CUP specification file.
-* `src/main/java/gr/hua/dit/compiler/Main.java`: The entry point of the compiler.
+* `src/main/java/gr/hua/dit/compiler/`: Main compiler logic.
+    * `Main.java`: Entry point and exception handling.
+    * `Compiler.java`: Compilation pipeline orchestration.
+    * `ast/`: AST node definitions.
+    * `visitors/`: Logic for scope checking, type checking, and bytecode generation.
 * `pom.xml`: The maven configuration file.
+
+## Compiler Pipeline
+The compiler follows a standard multi-stage pipeline, implemented using the Visitor design pattern for tree traversal:
+
+- **Lexical Analysis (lexer.jflex)**: Transforms the input source code into tokens using JFlex.
+- **Syntax Analysis (parser.cup)**: Parses the tokens into an Abstract Syntax Tree, using operator precedence rules to handle expressions correctly.
+- **Semantic Analysis**:
+    - **Scope Checking (ScopeChecker.java)**: Builds the SymbolTable to manage nested scopes and function declarations, ensuring all identifiers are declared before use.
+    - **Type Checking (TypeChecker.java)**: Traverses the AST to enforce type safety, ensuring that operands match expected types.
+- **Code Generation (JavaASMGenerator.java)**: Translates the validated AST into JVM bytecode using the ASM library.
+    - **Activation Records (TonyFrame.java)**: Implements Pascal-style nested function scoping using a custom TonyFrame class that manages staticLink references and local variable storage.
+    - **Standard Library (TonyStdLib.java)**: Provides the Java-based runtime implementation for all built-in Tony functions.
 
 ## Prerequisites
 
