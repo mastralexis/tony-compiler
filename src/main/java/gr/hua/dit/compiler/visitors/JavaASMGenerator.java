@@ -84,6 +84,12 @@ public class JavaASMGenerator extends AbstractVisitor<Void> {
      */
     public byte[] getBytecode() { return cw.toByteArray(); }
 
+    /**
+    * Constructs the JVM method descriptor string for a given function.
+    * Automatically injects the TonyFrame for functions (that where build from the user).
+    * @param funcName The name of the function to build the descriptor for
+    * @return The JVM method descriptor
+    */
     private String buildMethodDescriptor(String funcName) {
         SymbolEntry entry = st.lookupRec(funcName);
 
@@ -143,6 +149,11 @@ public class JavaASMGenerator extends AbstractVisitor<Void> {
         return "V";
     }
 
+    /**
+    * Converts a Tony AST Type into its JVM internal class name.
+    * @param t The AST type
+    * @return The internal JVM name (e.g., "java/lang/Object")
+    */
     private String getInternalName(Type t) {
         String desc = getDescriptorForType(t);
         // strip the 'L' and ';' from object descriptors
@@ -222,6 +233,11 @@ public class JavaASMGenerator extends AbstractVisitor<Void> {
         return Opcodes.ALOAD;
     }
 
+    /**
+    * Pushing an integer onto the JVM stack.
+    * Chooses the most byte-efficient opcode
+    * @param val The integer value to push
+    */
     private void pushInt(int val) {
     switch (val) {
         case 0: mv.visitInsn(Opcodes.ICONST_0); break;
@@ -241,12 +257,22 @@ public class JavaASMGenerator extends AbstractVisitor<Void> {
         }
     }
 
+    /**
+    * Boxes a primitive type into its corresponding Java wrapper class.
+    * Used primarily when inserting primitives into Lists.
+    * @param t The type of the value currently on the stack
+    */
     private void putInObjectIfNeeded(Type t) {
         if      (t.equals(BasicType.Int)) mv.visitMethodInsn(Opcodes.INVOKESTATIC, "java/lang/Integer", "valueOf", "(I)Ljava/lang/Integer;", false);
         else if (t.equals(BasicType.Char)) mv.visitMethodInsn(Opcodes.INVOKESTATIC, "java/lang/Character", "valueOf", "(C)Ljava/lang/Character;", false);
         else if (t.equals(BasicType.Bool)) mv.visitMethodInsn(Opcodes.INVOKESTATIC, "java/lang/Boolean", "valueOf", "(Z)Ljava/lang/Boolean;", false);
     }
 
+    /**
+    * Unboxes a wrapped Java object back into its primitive type, or casts an Object 
+    * back to its specific array/list type. Used primarily when extracting values from Lists.
+    * @param t The expected type to unbox or cast into
+    */
     private void getFromObjectIfNeeded(Type t) {
         if (t.equals(BasicType.Int)) {
             mv.visitTypeInsn(Opcodes.CHECKCAST, "java/lang/Integer");
@@ -263,6 +289,11 @@ public class JavaASMGenerator extends AbstractVisitor<Void> {
         }
     }
 
+    /**
+    * Navigates up the nested scope hierarchy of static links.
+    * Loads the parent TonyFrame references to access variables or call functions defined in outer scopes.
+    * @param depthDiff The difference in nesting depth between the current scope and the target scope
+    */
     private void traverseStaticLinks(int depthDiff) {
         mv.visitVarInsn(Opcodes.ALOAD, this.currentFrameSlot); // load current frame
         for (int i = 0; i < depthDiff; i++) {
@@ -275,6 +306,12 @@ public class JavaASMGenerator extends AbstractVisitor<Void> {
         }
     }
 
+    /**
+    * Loads a variable's value from a TonyFrame onto the JVM stack.
+    * Handles pass-by-reference unboxing, routing to intLocals vs refLocals, and proper CHECKCASTs.
+    * @param entry The symbol table entry of the variable
+    * @param expectedType The type of the variable
+    */
     private void loadVariable(SymbolEntry entry, Type expectedType) {
         if (entry.isRef()) {
             mv.visitFieldInsn(Opcodes.GETFIELD, "gr/hua/dit/compiler/runtime/TonyFrame", "refLocals", "[Ljava/lang/Object;");
@@ -302,24 +339,27 @@ public class JavaASMGenerator extends AbstractVisitor<Void> {
         }
     }
 
+    /**
+    * Evaluates an expression and stores its result into a variable within a TonyFrame.
+    * Handles routing to intLocals vs refLocals, and properly updates pass-by-reference envelopes.
+    * @param entry The symbol table entry of the target variable
+    * @param expectedType The expected type of the variable
+    * @param rightHandExpr The right-hand side expression to evaluate and store
+    */
     private void storeVariable(SymbolEntry entry, Type expectedType, Expr rightHandExpr) throws Exception {
         if (entry.isRef()) {
             mv.visitFieldInsn(Opcodes.GETFIELD, "gr/hua/dit/compiler/runtime/TonyFrame", "refLocals", "[Ljava/lang/Object;");
             pushInt(entry.getFrameIndex());
             mv.visitInsn(Opcodes.AALOAD); // load the envelope array
-            
             mv.visitTypeInsn(Opcodes.CHECKCAST, "[" + getDescriptorForType(expectedType));
             mv.visitInsn(Opcodes.ICONST_0); // index 0
-            
             rightHandExpr.accept(this); // evaluate the right-hand expression
-            
             mv.visitInsn(getArrayStoreOpcode(expectedType)); // store into envelope
         } else {
             boolean isPrimitive = expectedType instanceof BasicType;
             String arrayName = isPrimitive ? "intLocals" : "refLocals";
             String arrayDesc = isPrimitive ? "[I" : "[Ljava/lang/Object;";
             int storeOpcode = isPrimitive ? Opcodes.IASTORE : Opcodes.AASTORE;
-
             mv.visitFieldInsn(Opcodes.GETFIELD, "gr/hua/dit/compiler/runtime/TonyFrame", arrayName, arrayDesc);
             pushInt(entry.getFrameIndex());
             rightHandExpr.accept(this); // evaluate right-hand expression
@@ -327,6 +367,13 @@ public class JavaASMGenerator extends AbstractVisitor<Void> {
         }
     }
 
+    /**
+    * Generic helper for relational binary operations.
+    * Evaluates both sides and pushes 1 for true or 0 for false to the stack based on the condition.
+    * @param e1 The left-hand expression
+    * @param e2 The right-hand expression
+    * @param jumpOpcode The specific ASM Opcodes.IF_ICMP** instruction to use
+    */
     private void evaluateComparison(Expr e1, Expr e2, int jumpOpcode) throws Exception {
         Label trueLabel = new Label();
         Label endLabel  = new Label();
@@ -350,6 +397,11 @@ public class JavaASMGenerator extends AbstractVisitor<Void> {
         return null;
     }
 
+    /**
+    * Generates the bytecode for a function definition.
+    * Allocates the TonyFrame for local variables, maps parameters to the frame,
+    * processes the function body, and handles the implicit void return.
+    */
     @Override
     public Void visit(FuncDef node) throws Exception {
         this.currentDepth++;
@@ -1089,6 +1141,9 @@ public class JavaASMGenerator extends AbstractVisitor<Void> {
         return null;
     }
 
+    /**
+    * Generates bytecode to terminate the program immediately by calling System.exit(0).
+    */
     @Override
     public Void visit(ExitStmt node) throws Exception {
         mv.visitInsn(Opcodes.ICONST_0); // push the exit code
