@@ -404,7 +404,7 @@ public class JavaASMGenerator extends AbstractVisitor<Void> {
 
         // reset state for this function
         this.mL = new HashMap<>();
-        this.counter = 2;
+        // this.counter = 2;
         this.frameIndexCounter = 0; // reset frame array index to 0
 
         st.pushScope(node.getLocalScope());
@@ -421,6 +421,7 @@ public class JavaASMGenerator extends AbstractVisitor<Void> {
         }
 
         this.currentFrameSlot = isMain ? 1 : numParams + 1;
+        this.counter = this.currentFrameSlot + 1;
 
         // instanciate activation record
         mv.visitTypeInsn(Opcodes.NEW, "gr/hua/dit/compiler/runtime/TonyFrame");
@@ -816,6 +817,15 @@ public class JavaASMGenerator extends AbstractVisitor<Void> {
 
                     mv.visitInsn(storeOpcode);
                 }
+            } else if (nodeExpr instanceof ArrayAccessExpr) {
+                ArrayAccessExpr arrNode = (ArrayAccessExpr) nodeExpr;
+                arrNode.getArray().accept(this);// push array reference
+                arrNode.getIndex().accept(this);// push array index
+                // unbox the value from the temp array [0]
+                mv.visitVarInsn(Opcodes.ALOAD, tempSlot);
+                mv.visitInsn(Opcodes.ICONST_0);
+                mv.visitInsn(getArrayLoadOpcode(arrNode.getType()));
+                mv.visitInsn(getArrayStoreOpcode(arrNode.getType())); // store it back into the original array
             }
         }
 

@@ -116,7 +116,7 @@ public class Compiler {
      */
     private void buildExecutableJar(String className, byte[] bytecode) throws Exception {
         String jarName = className + ".jar";
-        
+
         Manifest manifest = new Manifest();
         manifest.getMainAttributes().put(Attributes.Name.MANIFEST_VERSION, "1.0");
         manifest.getMainAttributes().put(Attributes.Name.MAIN_CLASS, className);
@@ -141,6 +141,17 @@ public class Compiler {
                 jos.write(buffer, 0, bytesRead);
             }
             jos.closeEntry();
+
+            // bundle the TonyListNode inner class
+            String listNodePath = "gr/hua/dit/compiler/runtime/TonyStdLib$TonyListNode.class";
+            InputStream listNodeStream = getClass().getClassLoader().getResourceAsStream(listNodePath);
+            if (listNodeStream != null) {
+                jos.putNextEntry(new JarEntry(listNodePath));
+                while ((bytesRead = listNodeStream.read(buffer)) != -1) {
+                    jos.write(buffer, 0, bytesRead);
+                }
+                jos.closeEntry();
+            }
 
             // bundle the Tony Activation Record Frame
             String framePath = "gr/hua/dit/compiler/runtime/TonyFrame.class";
