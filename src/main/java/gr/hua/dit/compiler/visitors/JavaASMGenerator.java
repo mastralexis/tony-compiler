@@ -26,6 +26,7 @@ public class JavaASMGenerator extends AbstractVisitor<Void> {
     private boolean isNextFuncMain = false;
     private int currentDepth = 0;
     private int frameIndexCounter = 0;
+    private int currentFrameSlot = 1;
 
     private Map<String, Integer> mL;
     private int counter = 1;
@@ -142,6 +143,15 @@ public class JavaASMGenerator extends AbstractVisitor<Void> {
         return "V";
     }
 
+    private String getInternalName(Type t) {
+        String desc = getDescriptorForType(t);
+        // strip the 'L' and ';' from object descriptors
+        if (desc.startsWith("L") && desc.endsWith(";")) {
+            return desc.substring(1, desc.length() - 1);
+        }
+        return desc; // primitives and Arrays remain as they are
+    }
+
     /**
      * Depending of what is going to be stored
      * return ISTORE for primitives and ASTORE for references
@@ -231,6 +241,105 @@ public class JavaASMGenerator extends AbstractVisitor<Void> {
         }
     }
 
+    private void putInObjectIfNeeded(Type t) {
+        if      (t.equals(BasicType.Int)) mv.visitMethodInsn(Opcodes.INVOKESTATIC, "java/lang/Integer", "valueOf", "(I)Ljava/lang/Integer;", false);
+        else if (t.equals(BasicType.Char)) mv.visitMethodInsn(Opcodes.INVOKESTATIC, "java/lang/Character", "valueOf", "(C)Ljava/lang/Character;", false);
+        else if (t.equals(BasicType.Bool)) mv.visitMethodInsn(Opcodes.INVOKESTATIC, "java/lang/Boolean", "valueOf", "(Z)Ljava/lang/Boolean;", false);
+    }
+
+    private void getFromObjectIfNeeded(Type t) {
+        if (t.equals(BasicType.Int)) {
+            mv.visitTypeInsn(Opcodes.CHECKCAST, "java/lang/Integer");
+            mv.visitMethodInsn(Opcodes.INVOKEVIRTUAL, "java/lang/Integer", "intValue", "()I", false);
+        } else if (t.equals(BasicType.Char)) {
+            mv.visitTypeInsn(Opcodes.CHECKCAST, "java/lang/Character");
+            mv.visitMethodInsn(Opcodes.INVOKEVIRTUAL, "java/lang/Character", "charValue", "()C", false);
+        } else if (t.equals(BasicType.Bool)) {
+            mv.visitTypeInsn(Opcodes.CHECKCAST, "java/lang/Boolean");
+            mv.visitMethodInsn(Opcodes.INVOKEVIRTUAL, "java/lang/Boolean", "booleanValue", "()Z", false);
+        } else {
+            // array or list
+            mv.visitTypeInsn(Opcodes.CHECKCAST, getInternalName(t));
+        }
+    }
+
+    private void traverseStaticLinks(int depthDiff) {
+        mv.visitVarInsn(Opcodes.ALOAD, this.currentFrameSlot); // load current frame
+        for (int i = 0; i < depthDiff; i++) {
+            mv.visitFieldInsn(
+                Opcodes.GETFIELD,
+                "gr/hua/dit/compiler/runtime/TonyFrame",
+                "staticLink",
+                "Lgr/hua/dit/compiler/runtime/TonyFrame;"
+            );
+        }
+    }
+
+    private void loadVariable(SymbolEntry entry, Type expectedType) {
+        if (entry.isRef()) {
+            mv.visitFieldInsn(Opcodes.GETFIELD, "gr/hua/dit/compiler/runtime/TonyFrame", "refLocals", "[Ljava/lang/Object;");
+            pushInt(entry.getFrameIndex());
+            mv.visitInsn(Opcodes.AALOAD);   // load the array
+
+            mv.visitTypeInsn(Opcodes.CHECKCAST, "[" + getDescriptorForType(expectedType));
+            mv.visitInsn(Opcodes.ICONST_0); // push index 0
+            mv.visitInsn(getArrayLoadOpcode(expectedType)); // load the actual value
+
+            if (!(expectedType instanceof BasicType)) mv.visitTypeInsn(Opcodes.CHECKCAST, getInternalName(expectedType));
+        } else {
+            boolean isPrimitive = expectedType instanceof BasicType;
+            String arrayName = isPrimitive ? "intLocals" : "refLocals";
+            String arrayDesc = isPrimitive ? "[I" : "[Ljava/lang/Object;";
+            int loadOpcode = isPrimitive ? Opcodes.IALOAD : Opcodes.AALOAD;
+
+            mv.visitFieldInsn(Opcodes.GETFIELD, "gr/hua/dit/compiler/runtime/TonyFrame", arrayName, arrayDesc);
+            pushInt(entry.getFrameIndex());
+            mv.visitInsn(loadOpcode);
+
+            if (!isPrimitive) {
+                mv.visitTypeInsn(Opcodes.CHECKCAST, getInternalName(expectedType));
+            }
+        }
+    }
+
+    private void storeVariable(SymbolEntry entry, Type expectedType, Expr rightHandExpr) throws Exception {
+        if (entry.isRef()) {
+            mv.visitFieldInsn(Opcodes.GETFIELD, "gr/hua/dit/compiler/runtime/TonyFrame", "refLocals", "[Ljava/lang/Object;");
+            pushInt(entry.getFrameIndex());
+            mv.visitInsn(Opcodes.AALOAD); // load the envelope array
+            
+            mv.visitTypeInsn(Opcodes.CHECKCAST, "[" + getDescriptorForType(expectedType));
+            mv.visitInsn(Opcodes.ICONST_0); // index 0
+            
+            rightHandExpr.accept(this); // evaluate the right-hand expression
+            
+            mv.visitInsn(getArrayStoreOpcode(expectedType)); // store into envelope
+        } else {
+            boolean isPrimitive = expectedType instanceof BasicType;
+            String arrayName = isPrimitive ? "intLocals" : "refLocals";
+            String arrayDesc = isPrimitive ? "[I" : "[Ljava/lang/Object;";
+            int storeOpcode = isPrimitive ? Opcodes.IASTORE : Opcodes.AASTORE;
+
+            mv.visitFieldInsn(Opcodes.GETFIELD, "gr/hua/dit/compiler/runtime/TonyFrame", arrayName, arrayDesc);
+            pushInt(entry.getFrameIndex());
+            rightHandExpr.accept(this); // evaluate right-hand expression
+            mv.visitInsn(storeOpcode); // store it
+        }
+    }
+
+    private void evaluateComparison(Expr e1, Expr e2, int jumpOpcode) throws Exception {
+        Label trueLabel = new Label();
+        Label endLabel  = new Label();
+        if (e1 != null) e1.accept(this);
+        if (e2 != null) e2.accept(this);
+        mv.visitJumpInsn(jumpOpcode, trueLabel);  // jump if condition is met
+        mv.visitInsn(Opcodes.ICONST_0);                  // false branch pushes 0
+        mv.visitJumpInsn(Opcodes.GOTO, endLabel);
+        mv.visitLabel(trueLabel);
+        mv.visitInsn(Opcodes.ICONST_1);                  // true branch pushes 1
+        mv.visitLabel(endLabel);
+    }
+
     /**
      * Just call the accept method of main()
      */
@@ -257,6 +366,7 @@ public class JavaASMGenerator extends AbstractVisitor<Void> {
         Map<String, Integer> prevLocals = this.mL;
         int prevJvmCounter = this.counter;
         int prevFrameCounter = this.frameIndexCounter;
+        int prevFrameSlot = this.currentFrameSlot;
 
         // reset state for this function
         this.mL = new HashMap<>();
@@ -268,6 +378,16 @@ public class JavaASMGenerator extends AbstractVisitor<Void> {
         this.mv = cw.visitMethod(Opcodes.ACC_PUBLIC + Opcodes.ACC_STATIC, funcName, descriptor, null, null);
         this.mv.visitCode();
 
+        // calculate how many params
+        int numParams = 0;
+        if (node.getHeader() != null && node.getHeader().getFormals() != null) {
+            for (Formal f : node.getHeader().getFormals()) {
+                numParams += f.getVariableNames().size();
+            }
+        }
+
+        this.currentFrameSlot = isMain ? 1 : numParams + 1;
+
         // instanciate activation record
         mv.visitTypeInsn(Opcodes.NEW, "gr/hua/dit/compiler/runtime/TonyFrame");
         mv.visitInsn(Opcodes.DUP);
@@ -276,20 +396,50 @@ public class JavaASMGenerator extends AbstractVisitor<Void> {
         if (isMain) mv.visitInsn(Opcodes.ACONST_NULL);           // main has no parent
         else        mv.visitVarInsn(Opcodes.ALOAD, 0); // hidden parameter is at JVM Slot 0
 
-        int numLocals = node.getHeader() != null ? node.getHeader().getFormals().size() : 0;
+        int numLocals = numParams;
         for (ASTNode def : node.getLocalDefs()) {
             if (def instanceof VarDef) {
                 numLocals += ((VarDef) def).getVarNames().size();
             }
         }
 
-        // allocate an array of 100 because we dont know how many locals are in the function
         pushInt(numLocals);
         mv.visitMethodInsn(Opcodes.INVOKESPECIAL, "gr/hua/dit/compiler/runtime/TonyFrame", "<init>", "(Lgr/hua/dit/compiler/runtime/TonyFrame;I)V", false);
-        // save the new TonyFrame into JVM Slot 1
-        mv.visitVarInsn(Opcodes.ASTORE, 1);
 
-        if (node.getHeader() != null) 
+        // save the new TonyFrame into JVM Slot 1
+        mv.visitVarInsn(Opcodes.ASTORE, this.currentFrameSlot);
+
+        if (!isMain && node.getHeader() != null && node.getHeader().getFormals() != null) {
+            int jvmSlot = 1; // Parameters start at JVM slot 1
+            int frameIndex = 0; // TonyFrame array index starts at 0
+
+            for (Formal formal : node.getHeader().getFormals()) {
+                boolean isRef = formal.isReference();
+                boolean isPrimitive = formal.getType() instanceof BasicType;
+
+                for (String pName : formal.getVariableNames()) {
+                    mv.visitVarInsn(Opcodes.ALOAD, this.currentFrameSlot); // Load TonyFrame
+
+                    if (!isRef && isPrimitive) {
+                        // store pass-by-value primitive
+                        mv.visitFieldInsn(Opcodes.GETFIELD, "gr/hua/dit/compiler/runtime/TonyFrame", "intLocals", "[I");
+                        pushInt(frameIndex);
+                        mv.visitVarInsn(Opcodes.ILOAD, jvmSlot);
+                        mv.visitInsn(Opcodes.IASTORE);
+                    } else {
+                        // store pass-by-reference envelope OR array/list
+                        mv.visitFieldInsn(Opcodes.GETFIELD, "gr/hua/dit/compiler/runtime/TonyFrame", "refLocals", "[Ljava/lang/Object;");
+                        pushInt(frameIndex);
+                        mv.visitVarInsn(Opcodes.ALOAD, jvmSlot);
+                        mv.visitInsn(Opcodes.AASTORE);
+                    }
+                    jvmSlot++;
+                    frameIndex++;
+                }
+            }
+        }
+
+        if (node.getHeader() != null)
             node.getHeader().accept(this);
 
         for (ASTNode def : node.getLocalDefs())
@@ -311,6 +461,7 @@ public class JavaASMGenerator extends AbstractVisitor<Void> {
         this.mL = prevLocals;
         this.counter = prevJvmCounter;
         this.frameIndexCounter = prevFrameCounter;
+        this.currentFrameSlot = prevFrameSlot;
         this.currentDepth--;
         return null;
     }
@@ -381,32 +532,9 @@ public class JavaASMGenerator extends AbstractVisitor<Void> {
             SymbolEntry entry = st.lookupRec(varName);
 
             int depthDiff = this.currentDepth - entry.getDepth();
-            int frameIndex = entry.getFrameIndex();
 
-            mv.visitVarInsn(Opcodes.ALOAD, 1); // load the current Activation Record
-
-            // traverse up the static links
-            for (int i = 0; i < depthDiff; i++) {
-                mv.visitFieldInsn(
-                    Opcodes.GETFIELD,
-                    "gr/hua/dit/compiler/runtime/TonyFrame",
-                    "staticLink",
-                    "Lgr/hua/dit/compiler/runtime/TonyFrame;"
-                );
-            }
-
-            // get the locals array
-            boolean isPrimitive = entry.getType() instanceof BasicType;
-            String arrayName = isPrimitive ? "intLocals" : "refLocals";
-            String arrayDesc = isPrimitive ? "[I" : "[Ljava/lang/Object;";
-            int loadOpcode = isPrimitive ? Opcodes.IALOAD : Opcodes.AALOAD;
-            int storeOpcode = isPrimitive ? Opcodes.IASTORE : Opcodes.AASTORE;
-            mv.visitFieldInsn(Opcodes.GETFIELD, "gr/hua/dit/compiler/runtime/TonyFrame", arrayName, arrayDesc);
-
-            pushInt(frameIndex);
-            node.getE().accept(this);// evaluate right-hand expression
-
-            mv.visitInsn(Opcodes.IASTORE);// store it in the frame's array
+            traverseStaticLinks(depthDiff);
+            storeVariable(entry, idNode.getType(), node.getE());
         }
         // array assignment
         else if (node.getVar() instanceof ArrayAccessExpr) {
@@ -530,6 +658,19 @@ public class JavaASMGenerator extends AbstractVisitor<Void> {
         List<Integer> tempArraySlots = new ArrayList<>();
         List<Expr> refArgNodes = new ArrayList<>();
 
+        if (!isStandardLibraryFunction(funcName)) {
+            int depthDiff = 0;
+            // iterate through active scopes to find where this function is defined
+            for (Scope s : st.getScopes()) {
+                if (s.lookupEntry(funcName) != null) {
+                    break;
+                }
+                depthDiff++;
+            }
+
+            traverseStaticLinks(depthDiff);
+        }
+
         // process arguments before calling the function
         if (node.getArgs() != null) {
             for (int i = 0; i < node.getArgs().size(); i++) {
@@ -544,6 +685,9 @@ public class JavaASMGenerator extends AbstractVisitor<Void> {
                     } else {
                         // for arrays and lists, use an array of objects/references
                         String desc = getDescriptorForType(arg.getType());
+                        if (desc.startsWith("L") && desc.endsWith(";")) {
+                            desc = desc.substring(1, desc.length() - 1); // strip 'L' and ';'
+                        }
                         mv.visitTypeInsn(Opcodes.ANEWARRAY, desc);
                     }
                     int tempSlot = newVar();
@@ -561,7 +705,18 @@ public class JavaASMGenerator extends AbstractVisitor<Void> {
                 else if (isRef && arg instanceof ArrayAccessExpr) {
                     ArrayAccessExpr arrArg = (ArrayAccessExpr) arg;
                     mv.visitInsn(Opcodes.ICONST_1);
-                    mv.visitIntInsn(Opcodes.NEWARRAY, getPrimitiveArrayType(arg.getType()));
+
+                    // primitive or object array
+                    if (arg.getType() instanceof BasicType) {
+                        mv.visitIntInsn(Opcodes.NEWARRAY, getPrimitiveArrayType(arg.getType()));
+                    } else {
+                        String desc = getDescriptorForType(arg.getType());
+                        if (desc.startsWith("L") && desc.endsWith(";")) {
+                            desc = desc.substring(1, desc.length() - 1); // strip 'L' and ';'
+                        }
+                        mv.visitTypeInsn(Opcodes.ANEWARRAY, desc);
+                    }
+
                     int tempSlot = newVar();
                     mv.visitVarInsn(Opcodes.ASTORE, tempSlot);
 
@@ -592,42 +747,43 @@ public class JavaASMGenerator extends AbstractVisitor<Void> {
             if (nodeExpr instanceof IdExpr) {
                 IdExpr idNode = (IdExpr) nodeExpr;
                 SymbolEntry varEntry = st.lookupRec(idNode.getName());
+
                 int depthDiff = this.currentDepth - varEntry.getDepth();
                 int frameIndex = varEntry.getFrameIndex();
 
-                mv.visitVarInsn(Opcodes.ALOAD, 1); // load current frame
-                for (int d = 0; d < depthDiff; d++) {
-                    mv.visitFieldInsn(Opcodes.GETFIELD, "gr/hua/dit/compiler/runtime/TonyFrame", "staticLink", "Lgr/hua/dit/compiler/runtime/TonyFrame;");
+                traverseStaticLinks(depthDiff);
+
+                if (varEntry.isRef()) {
+                    // original variable is an array then write into array[0]
+                    mv.visitFieldInsn(Opcodes.GETFIELD, "gr/hua/dit/compiler/runtime/TonyFrame", "refLocals", "[Ljava/lang/Object;");
+                    pushInt(frameIndex);
+                    mv.visitInsn(Opcodes.AALOAD);   // load original envelope
+
+                    mv.visitTypeInsn(Opcodes.CHECKCAST, "[" + getDescriptorForType(idNode.getType())); // cast
+
+                    mv.visitInsn(Opcodes.ICONST_0); // index 0
+
+                    mv.visitVarInsn(Opcodes.ALOAD, tempSlot);
+                    mv.visitInsn(Opcodes.ICONST_0);
+                    mv.visitInsn(getArrayLoadOpcode(idNode.getType()));  // unbox temp array
+
+                    mv.visitInsn(getArrayStoreOpcode(idNode.getType())); // store into original envelope
+                } else {
+                    // standard variable logic
+                    boolean isPrimitive = varEntry.getType() instanceof BasicType;
+                    String arrayName = isPrimitive ? "intLocals" : "refLocals";
+                    String arrayDesc = isPrimitive ? "[I" : "[Ljava/lang/Object;";
+                    int storeOpcode = isPrimitive ? Opcodes.IASTORE : Opcodes.AASTORE;
+
+                    mv.visitFieldInsn(Opcodes.GETFIELD, "gr/hua/dit/compiler/runtime/TonyFrame", arrayName, arrayDesc);
+                    pushInt(frameIndex);
+
+                    mv.visitVarInsn(Opcodes.ALOAD, tempSlot);
+                    mv.visitInsn(Opcodes.ICONST_0);
+                    mv.visitInsn(getArrayLoadOpcode(idNode.getType()));
+
+                    mv.visitInsn(storeOpcode);
                 }
-
-                boolean isPrimitive = varEntry.getType() instanceof BasicType;
-                String arrayName = isPrimitive ? "intLocals" : "refLocals";
-                String arrayDesc = isPrimitive ? "[I" : "[Ljava/lang/Object;";
-                int storeOpcode = isPrimitive ? Opcodes.IASTORE : Opcodes.AASTORE;
-
-                mv.visitFieldInsn(Opcodes.GETFIELD, "gr/hua/dit/compiler/runtime/TonyFrame", arrayName, arrayDesc);
-                pushInt(frameIndex);
-
-                mv.visitVarInsn(Opcodes.ALOAD, tempSlot);
-                mv.visitInsn(Opcodes.ICONST_0);
-                mv.visitInsn(getArrayLoadOpcode(idNode.getType()));
-
-                mv.visitInsn(storeOpcode);
-            }
-            else if (nodeExpr instanceof ArrayAccessExpr) {
-                ArrayAccessExpr arrNode = (ArrayAccessExpr) nodeExpr;
-
-                // push array ref and index
-                arrNode.getArray().accept(this);
-                arrNode.getIndex().accept(this);
-
-                // pull value from envelope
-                mv.visitVarInsn(Opcodes.ALOAD, tempSlot);
-                mv.visitInsn(Opcodes.ICONST_0);
-                mv.visitInsn(getArrayLoadOpcode(arrNode.getType()));
-
-                // store back into array
-                mv.visitInsn(getArrayStoreOpcode(arrNode.getType()));
             }
         }
 
@@ -643,6 +799,9 @@ public class JavaASMGenerator extends AbstractVisitor<Void> {
         if (node.getArray() != null) node.getArray().accept(this);
         if (node.getIndex() != null) node.getIndex().accept(this);
         mv.visitInsn(getArrayLoadOpcode(node.getType()));
+        if (!(node.getType() instanceof BasicType)) {
+            mv.visitTypeInsn(Opcodes.CHECKCAST, getInternalName(node.getType()));
+        }
         return null;
     }
 
@@ -745,16 +904,7 @@ public class JavaASMGenerator extends AbstractVisitor<Void> {
      */
     @Override
     public Void visit(EqNode node) throws Exception {
-        Label trueLabel = new Label();
-        Label endLabel  = new Label();
-        if (node.getE1() != null) node.getE1().accept(this);
-        if (node.getE2() != null) node.getE2().accept(this);
-        mv.visitJumpInsn(Opcodes.IF_ICMPEQ, trueLabel);// jump if equal
-        mv.visitInsn(Opcodes.ICONST_0);// false branch
-        mv.visitJumpInsn(Opcodes.GOTO, endLabel);
-        mv.visitLabel(trueLabel);
-        mv.visitInsn(Opcodes.ICONST_1); // trur branch
-        mv.visitLabel(endLabel);
+        evaluateComparison(node.getE1(), node.getE2(), Opcodes.IF_ICMPEQ);
         return null;
     }
 
@@ -765,16 +915,7 @@ public class JavaASMGenerator extends AbstractVisitor<Void> {
      */
     @Override
     public Void visit(NeqNode node) throws Exception {
-        Label trueLabel = new Label();
-        Label endLabel = new Label();
-        if (node.getE1() != null) node.getE1().accept(this);
-        if (node.getE2() != null) node.getE2().accept(this);
-        mv.visitJumpInsn(Opcodes.IF_ICMPNE, trueLabel); // jump if not equal
-        mv.visitInsn(Opcodes.ICONST_0); // false branch
-        mv.visitJumpInsn(Opcodes.GOTO, endLabel);
-        mv.visitLabel(trueLabel);
-        mv.visitInsn(Opcodes.ICONST_1); // true branch
-        mv.visitLabel(endLabel);
+        evaluateComparison(node.getE1(), node.getE2(), Opcodes.IF_ICMPNE);
         return null;
     }
 
@@ -785,16 +926,7 @@ public class JavaASMGenerator extends AbstractVisitor<Void> {
      */
     @Override
     public Void visit(LtNode node) throws Exception {
-        Label trueLabel = new Label();
-        Label endLabel = new Label();
-        if (node.getE1() != null) node.getE1().accept(this);
-        if (node.getE2() != null) node.getE2().accept(this);
-        mv.visitJumpInsn(Opcodes.IF_ICMPLT, trueLabel); // jump if Less Than
-        mv.visitInsn(Opcodes.ICONST_0);
-        mv.visitJumpInsn(Opcodes.GOTO, endLabel);
-        mv.visitLabel(trueLabel);
-        mv.visitInsn(Opcodes.ICONST_1);
-        mv.visitLabel(endLabel);
+        evaluateComparison(node.getE1(), node.getE2(), Opcodes.IF_ICMPLT);
         return null;
     }
 
@@ -805,17 +937,7 @@ public class JavaASMGenerator extends AbstractVisitor<Void> {
      */
     @Override
     public Void visit(GtNode node) throws Exception {
-        Label trueLabel = new Label();
-        Label endLabel = new Label();
-
-        if (node.getE1() != null) node.getE1().accept(this);
-        if (node.getE2() != null) node.getE2().accept(this);
-        mv.visitJumpInsn(Opcodes.IF_ICMPGT, trueLabel); // jump if Greater Than
-        mv.visitInsn(Opcodes.ICONST_0);
-        mv.visitJumpInsn(Opcodes.GOTO, endLabel);
-        mv.visitLabel(trueLabel);
-        mv.visitInsn(Opcodes.ICONST_1);
-        mv.visitLabel(endLabel);
+        evaluateComparison(node.getE1(), node.getE2(), Opcodes.IF_ICMPGT);
         return null;
     }
 
@@ -826,16 +948,7 @@ public class JavaASMGenerator extends AbstractVisitor<Void> {
      */
     @Override
     public Void visit(LeNode node) throws Exception {
-        Label trueLabel = new Label();
-        Label endLabel = new Label();
-        if (node.getE1() != null) node.getE1().accept(this);
-        if (node.getE2() != null) node.getE2().accept(this);
-        mv.visitJumpInsn(Opcodes.IF_ICMPLE, trueLabel); // jump if Less than or Equal
-        mv.visitInsn(Opcodes.ICONST_0);
-        mv.visitJumpInsn(Opcodes.GOTO, endLabel);
-        mv.visitLabel(trueLabel);
-        mv.visitInsn(Opcodes.ICONST_1);
-        mv.visitLabel(endLabel);
+        evaluateComparison(node.getE1(), node.getE2(), Opcodes.IF_ICMPLE);
         return null;
     }
 
@@ -846,16 +959,7 @@ public class JavaASMGenerator extends AbstractVisitor<Void> {
      */
     @Override
     public Void visit(GeNode node) throws Exception {
-        Label trueLabel = new Label();
-        Label endLabel = new Label();
-        if (node.getE1() != null) node.getE1().accept(this);
-        if (node.getE2() != null) node.getE2().accept(this);
-        mv.visitJumpInsn(Opcodes.IF_ICMPGE, trueLabel); // jump if Greater than or Equal
-        mv.visitInsn(Opcodes.ICONST_0);
-        mv.visitJumpInsn(Opcodes.GOTO, endLabel);
-        mv.visitLabel(trueLabel);
-        mv.visitInsn(Opcodes.ICONST_1);
-        mv.visitLabel(endLabel);
+        evaluateComparison(node.getE1(), node.getE2(), Opcodes.IF_ICMPGE);
         return null;
     }
 
@@ -917,14 +1021,12 @@ public class JavaASMGenerator extends AbstractVisitor<Void> {
      */
     @Override
     public Void visit(ConsExpr node) throws Exception {
-        if (node.getE1() != null) node.getE1().accept(this);// push element
-        if (node.getE2() != null) node.getE2().accept(this);// push list
-        mv.visitMethodInsn(
-                Opcodes.INVOKESTATIC,
-                "gr/hua/dit/compiler/runtime/TonyStdLib",
-                "cons",
-                "(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;",
-                false);
+        if (node.getE1() != null) {
+            node.getE1().accept(this);
+            putInObjectIfNeeded(node.getE1().getType());
+        }
+        if (node.getE2() != null) node.getE2().accept(this);
+        mv.visitMethodInsn(Opcodes.INVOKESTATIC, "gr/hua/dit/compiler/runtime/TonyStdLib", "cons", "(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;", false);
         return null;
     }
 
@@ -949,11 +1051,8 @@ public class JavaASMGenerator extends AbstractVisitor<Void> {
     @Override
     public Void visit(HeadExpr node) throws Exception {
         if (node.getE() != null) node.getE().accept(this);
-        mv.visitMethodInsn(Opcodes.INVOKESTATIC,
-                "gr/hua/dit/compiler/runtime/TonyStdLib",
-                "head",
-                "(Ljava/lang/Object;)Ljava/lang/Object;",
-                false);
+        mv.visitMethodInsn(Opcodes.INVOKESTATIC, "gr/hua/dit/compiler/runtime/TonyStdLib", "head", "(Ljava/lang/Object;)Ljava/lang/Object;", false);
+        getFromObjectIfNeeded(node.getType());
         return null;
     }
 
@@ -977,8 +1076,16 @@ public class JavaASMGenerator extends AbstractVisitor<Void> {
      */
     @Override
     public Void visit(NewExpr node) throws Exception {
-        if (node.getE() != null) node.getE().accept(this);
-        mv.visitIntInsn(Opcodes.NEWARRAY, getPrimitiveArrayType(node.getType()));
+    if (node.getE() != null) node.getE().accept(this);
+
+        Type elementType = node.getT().getType(); // get the type of the elements
+
+        if (elementType instanceof BasicType) {
+            mv.visitIntInsn(Opcodes.NEWARRAY, getPrimitiveArrayType(elementType));
+        } else {
+            String internalName = elementType instanceof ListType ? "java/lang/Object" : getDescriptorForType(elementType);
+            mv.visitTypeInsn(Opcodes.ANEWARRAY, internalName);
+        }
         return null;
     }
 
@@ -1040,15 +1147,45 @@ public class JavaASMGenerator extends AbstractVisitor<Void> {
      */
     @Override
     public Void visit(StringConstExpr node) throws Exception {
-        String val = node.getValue();
-        if (val.startsWith("\"") && val.endsWith("\"") && val.length() >= 2) {
-            val = val.substring(1, val.length() - 1);
+        String rawVal = node.getValue();
+        
+        // strip surrounding quotes
+        if (rawVal.startsWith("\"") && rawVal.endsWith("\"") && rawVal.length() >= 2) {
+            rawVal = rawVal.substring(1, rawVal.length() - 1);
         }
-        val = val.replace("\\n", "\n");
-        val = val.replace("\\t", "\t");
-        val = val.replace("\\r", "\r");
-        mv.visitLdcInsn(val); // push the string
-        // convert it into char array
+
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < rawVal.length(); i++) {
+            char c = rawVal.charAt(i);
+            // if there is a backslash and theres another character after the backslash
+            if (c == '\\' && i + 1 < rawVal.length()) {
+                char next = rawVal.charAt(i + 1);
+                switch (next) {
+                    case 'n':  sb.append('\n'); i++; break;
+                    case 't':  sb.append('\t'); i++; break;
+                    case 'r':  sb.append('\r'); i++; break;
+                    case '0':  sb.append('\0'); i++; break;
+                    case '\\': sb.append('\\'); i++; break;
+                    case '\'': sb.append('\''); i++; break;
+                    case '"':  sb.append('\"'); i++; break;
+                    case 'x':  // handle hexadecimal \xnn
+                        if (i + 3 < rawVal.length()) {
+                            String hexStr = rawVal.substring(i + 2, i + 4);
+                            sb.append((char) Integer.parseInt(hexStr, 16));
+                            i += 3; // skip the x
+                        }
+                        break;
+                    default:
+                        sb.append(next);
+                        i++;
+                        break;
+                }
+            } else {
+                sb.append(c);
+            }
+        }
+        String finalVal = sb.toString() + "\0"; // null terminator
+        mv.visitLdcInsn(finalVal);       // push to jvm
         mv.visitMethodInsn(
                 Opcodes.INVOKEVIRTUAL,
                 "java/lang/String", 
@@ -1079,32 +1216,10 @@ public class JavaASMGenerator extends AbstractVisitor<Void> {
         if (entry == null) throw new Exception("Variable (" + vName + ") used before assignment");
 
         int depthDiff = this.currentDepth - entry.getDepth();
-        int frameIndex = entry.getFrameIndex();
 
-        mv.visitVarInsn(Opcodes.ALOAD, 1); // load current Activation Record
+        traverseStaticLinks(depthDiff);
 
-        // traverse up the static links
-        for (int i = 0; i < depthDiff; i++) {
-            mv.visitFieldInsn(
-                Opcodes.GETFIELD,
-                "gr/hua/dit/compiler/runtime/TonyFrame",
-                "staticLink",
-                "Lgr/hua/dit/compiler/runtime/TonyFrame;"
-            );
-        }
-
-        // get the locals array
-        boolean isPrimitive = entry.getType() instanceof BasicType;
-        String arrayName = isPrimitive ? "intLocals" : "refLocals";
-        String arrayDesc = isPrimitive ? "[I" : "[Ljava/lang/Object;";
-        int loadOpcode = isPrimitive ? Opcodes.IALOAD : Opcodes.AALOAD;
-
-        mv.visitFieldInsn(Opcodes.GETFIELD, "gr/hua/dit/compiler/runtime/TonyFrame", arrayName, arrayDesc);
-
-        // push the array index and load the value
-        pushInt(frameIndex);
-        mv.visitInsn(Opcodes.IALOAD); 
-
+        loadVariable(entry, node.getType());
         return null;
     }
 
