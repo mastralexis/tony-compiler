@@ -6,7 +6,7 @@ import gr.hua.dit.compiler.ast.*;
 
 public class ASTPrintVisitor implements Visitor<Void> {
     // the indent of the current scope (it is going to get updated everytime it enters and gets out of a scope
-    private String currentIndent = "";  
+    private String currentIndent = "";
 
     private void increaseIndent() { currentIndent += "  ";}
     private void decreaseIndent() { currentIndent = currentIndent.substring(0, currentIndent.length() - 2);}
