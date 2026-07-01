@@ -165,15 +165,8 @@ public class JavaASMGenerator extends AbstractVisitor<Void> {
 
     /**
      * Depending of what is going to be stored
-     * return ISTORE for primitives and ASTORE for references
-     */
-    private int getStoreOpCode(Type t) {
-        if (t instanceof BasicType) return Opcodes.ISTORE;
-        return Opcodes.ASTORE;
-    }
-
-    /**
-     * Same as getStoreOpcode but for array assignments
+     * return CASTORE for char references
+     * BASTORE for Bool references and IASTORE for just references
      */
     private int getArrayStoreOpcode(Type t) {
         if (t instanceof BasicType) {
@@ -220,17 +213,6 @@ public class JavaASMGenerator extends AbstractVisitor<Void> {
     private boolean isStandardLibraryFunction(String name) {
         return Arrays.asList("puti", "putb", "putc", "puts", "geti", "getb", "getc", "gets", 
                                        "abs", "ord", "chr", "strlen", "strcmp", "strcpy", "strcat").contains(name);
-    }
-
-    /**
-     * Get the correct load opcode based on the variable's type
-     * ILOAD for primitives and ALOAD for references
-     */
-    private int getLoadOpcode(Type t) {
-        if (t instanceof BasicType) {
-            return Opcodes.ILOAD;
-        }
-        return Opcodes.ALOAD;
     }
 
     /**
