@@ -1,0 +1,16 @@
+def main():
+  def int fib(int n):
+    if n <= 1: return n
+    else: return fib(n-1) + fib(n-2)
+    end
+  end
+  
+  int n, result
+  puts("Enter n: ")
+  n := geti()
+  result := fib(n)
+  
+  puts("Fibonacci is: ")
+  puti(result)
+  puts("\n")
+end

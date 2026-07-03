@@ -2,14 +2,17 @@ package gr.hua.dit.compiler.symbols;
 
 import gr.hua.dit.compiler.types.Type;
 
+/**
+ * Concrete record that holds all compile time metadata for a single declared identifier
+ */
 public class SymbolEntry {
-    private String name;
-    private Type type;
-    private EntryKind kind;
-    private boolean isRef;
-    private boolean isDefined;
-    private int depth;
-    private int frameIndex;
+    private String name;        // the name of the id
+    private Type type;          // the semantic type of the id
+    private EntryKind kind;     // the entry kind classification
+    private boolean isRef;      // flag to specify if the id is passed by reference
+    private boolean isDefined;  // flag to check if a function is defined or declared
+    private int depth;          // to chck at which depth the id was declared
+    private int frameIndex;     // the stack frame array offset index where this variable's runtime value will be stored inside the JVM activation record
 
     public SymbolEntry(String name, Type type, EntryKind kind) {
         this.name = name;

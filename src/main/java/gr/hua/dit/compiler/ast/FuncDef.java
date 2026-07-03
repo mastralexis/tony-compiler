@@ -14,10 +14,10 @@ import gr.hua.dit.compiler.visitors.Visitor;
  */
 public class FuncDef extends ASTNode {
 
-    private Header header;
-    private List<ASTNode> localDefs;
-    private List<Stmt> statements;
-    private Scope localScope;
+    private Header header;           // the function header (return type, variables, name of function)
+    private List<ASTNode> localDefs; // variables / functions / function declarations
+    private List<Stmt> statements;   // ordered list of every statement that run sequentially when the function is called
+    private Scope localScope;        // stores the lexical symbol table scope of everything visible within this block
 
     public FuncDef(Header header, List<ASTNode> localDefs, List<Stmt> statements) {
         this.header = header;

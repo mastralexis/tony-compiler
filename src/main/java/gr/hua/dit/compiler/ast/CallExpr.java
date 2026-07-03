@@ -10,8 +10,8 @@ import gr.hua.dit.compiler.visitors.Visitor;
  * This evaluates to a value that can be assigned or used in further operations
  */
 public class CallExpr extends Expr {
-    private String id;
-    private List<Expr> args;
+    private String id;       // name of function
+    private List<Expr> args; // list of expressions being passed to it
 
     /**
      * Constructor

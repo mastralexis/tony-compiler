@@ -1,0 +1,16 @@
+def main ():
+  char[] name
+  name := "TonyCompiler"
+  
+  puts("String length is: ")
+  puti(strlen(name))
+  puts("\n")
+  
+  puts("ASCII code of first char ('T'): ")
+  puti(ord(name[0]))
+  puts("\n")
+  
+  puts("Absolute value of -42 is: ")
+  puti(abs(-42))
+  puts("\n")
+end

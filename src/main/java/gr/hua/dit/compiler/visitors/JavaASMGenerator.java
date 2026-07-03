@@ -19,17 +19,17 @@ import gr.hua.dit.compiler.symbols.*;
 import gr.hua.dit.compiler.types.*;
 
 public class JavaASMGenerator extends AbstractVisitor<Void> {
-    private ClassWriter cw;
-    private MethodVisitor mv;
-    private String className;
-    private SymbolTable st;
-    private boolean isNextFuncMain = false;
-    private int currentDepth = 0;
-    private int frameIndexCounter = 0;
-    private int currentFrameSlot = 1;
+    private ClassWriter cw;                  // ASM class builder
+    private MethodVisitor mv;                // the active method visitor
+    private String className;                // the name of the jvm class being created
+    private SymbolTable st;                  // the symbol table
+    private boolean isNextFuncMain = false;  // flag to designate the function definition as the programs entry point
+    private int currentDepth = 0;            // tracks the current lexical nesting level of the function being compiled
+    private int frameIndexCounter = 0;       // index of the active TonyFrame array
+    private int currentFrameSlot = 1;        // the available local slot in the JVM's local variable array (starts with 1 because 0 is reserved this)
 
     private Map<String, Integer> mL;
-    private int counter = 1;
+    private int counter = 1;                // keeps track of the next available empty slot in the jvms ;pca; variable arrau
     private int newVar() { return counter++; }
 
     public JavaASMGenerator(String className, SymbolTable st) {
@@ -367,6 +367,26 @@ public class JavaASMGenerator extends AbstractVisitor<Void> {
         mv.visitLabel(trueLabel);
         mv.visitInsn(Opcodes.ICONST_1);                  // true branch pushes 1
         mv.visitLabel(endLabel);
+    }
+
+    private Void evaluateBinaryOp(Expr e1, Expr e2, int opcode) throws Exception {
+        if (e1 != null) e1.accept(this);
+        if (e2 != null) e2.accept(this);
+        mv.visitInsn(opcode);
+        return null;
+    }
+
+    private void generateArrayAllocation(Type elementType) {
+        if (elementType instanceof BasicType) {
+            mv.visitIntInsn(Opcodes.NEWARRAY, getPrimitiveArrayType(elementType));
+        }
+        else {
+            String internalName = elementType instanceof ListType ? "java/lang/Object" : getDescriptorForType(elementType);
+            if (internalName.startsWith("L") && internalName.endsWith(";")) {
+                internalName = internalName.substring(1, internalName.length() - 1);
+            }
+            mv.visitTypeInsn(Opcodes.ANEWARRAY, internalName);
+        }
     }
 
     /**
@@ -885,10 +905,7 @@ public class JavaASMGenerator extends AbstractVisitor<Void> {
      */
     @Override
     public Void visit(AddNode node) throws Exception {
-        if (node.getE1() != null) node.getE1().accept(this);
-        if (node.getE2() != null) node.getE2().accept(this);
-        mv.visitInsn(Opcodes.IADD);
-        return null;
+        return evaluateBinaryOp(node.getE1(), node.getE2(), Opcodes.IADD);
     }
 
     /**
@@ -897,10 +914,7 @@ public class JavaASMGenerator extends AbstractVisitor<Void> {
      */
     @Override
     public Void visit(SubNode node) throws Exception {
-        if (node.getE1() != null) node.getE1().accept(this);
-        if (node.getE2() != null) node.getE2().accept(this);
-        mv.visitInsn(Opcodes.ISUB);
-        return null;
+        return evaluateBinaryOp(node.getE1(), node.getE2(), Opcodes.ISUB);
     }
 
     /**
@@ -909,10 +923,7 @@ public class JavaASMGenerator extends AbstractVisitor<Void> {
      */
     @Override
     public Void visit(MultNode node) throws Exception {
-        if (node.getE1() != null) node.getE1().accept(this);
-        if (node.getE2() != null) node.getE2().accept(this);
-        mv.visitInsn(Opcodes.IMUL);
-        return null;
+        return evaluateBinaryOp(node.getE1(), node.getE2(), Opcodes.IMUL);
     }
 
     /**
@@ -921,10 +932,7 @@ public class JavaASMGenerator extends AbstractVisitor<Void> {
      */
     @Override
     public Void visit(DivNode node) throws Exception {
-        if (node.getE1() != null) node.getE1().accept(this);
-        if (node.getE2() != null) node.getE2().accept(this);
-        mv.visitInsn(Opcodes.IDIV);
-        return null;
+        return evaluateBinaryOp(node.getE1(), node.getE2(), Opcodes.IDIV);
     }
 
     /**
@@ -933,10 +941,7 @@ public class JavaASMGenerator extends AbstractVisitor<Void> {
      */
     @Override
     public Void visit(ModNode node) throws Exception {
-        if (node.getE1() != null) node.getE1().accept(this);
-        if (node.getE2() != null) node.getE2().accept(this);
-        mv.visitInsn(Opcodes.IREM);
-        return null;
+        return evaluateBinaryOp(node.getE1(), node.getE2(), Opcodes.IREM);
     }
 
     /**

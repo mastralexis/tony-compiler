@@ -7,9 +7,9 @@ import java.util.Optional;
 
 public class FuncType extends Type {
 
-    private List<Type> args;
-    private Optional<Type> res;
-    private List<Boolean> refs; // to represent if an argument is a reference
+    private List<Type> args;     // types of the parameters
+    private List<Boolean> refs;  // tracks which params are refs
+    private Optional<Type> res;  // return type
 
     public FuncType(List<Type> args, Type res) {
         this.args = args != null ? args : new ArrayList<>();
@@ -32,7 +32,6 @@ public class FuncType extends Type {
             FuncType that = (FuncType) t;
 
             if (this.args.size() != that.args.size()) return false;
-            
             for (int i = 0; i < this.args.size(); i++) {
                 if (!this.args.get(i).equals(that.args.get(i))) return false;
                 if (this.refs.get(i) != that.refs.get(i)) return false; 

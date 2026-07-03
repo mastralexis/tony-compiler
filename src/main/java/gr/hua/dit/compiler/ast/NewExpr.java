@@ -6,8 +6,8 @@ import gr.hua.dit.compiler.visitors.Visitor;
  * Represents a memory allocation (new) expression
  */
 public class NewExpr extends Expr {
-    private TypeNode t;
-    private Expr e;
+    private TypeNode t; // type of elements in the array
+    private Expr e;     // expression for the size of the array
 
     /**
      * Constructor

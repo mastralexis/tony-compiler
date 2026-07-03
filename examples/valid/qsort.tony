@@ -1,0 +1,52 @@
+def main():
+    def list[int] qsort(list[int] l):
+        def list[int] qsort_aux(list[int] l, rest):
+            % Declarations must be at the top!
+            int pivot, x
+            list[int] lt, ge, temp
+            
+            if nil?(l): return rest end
+            
+            pivot := head(l)
+            lt := nil
+            ge := nil
+            
+            % 'x' is already declared at the top, so we just use it here
+            for temp := tail(l); not nil?(temp); temp := tail(temp):
+                x := head(temp)
+                if x < pivot:
+                    lt := x # lt
+                else:
+                    ge := x # ge
+                end
+            end
+            return qsort_aux(lt, pivot # qsort_aux(ge, rest))
+        end
+        return qsort_aux(l, nil)
+    end
+
+    def writeList(char[] msg; list[int] l):
+        bool more
+        more := false
+        puts(msg)
+        % Use 'skip' for empty initializer to satisfy grammar requirements
+        for skip; not nil?(l); l := tail(l):
+            if more: puts(", ") end
+            puti(head(l))
+            more := true
+        end
+        puts("\n")
+    end
+
+    int seed, i
+    list[int] l
+    seed := 65
+    l := nil
+    for i := 0; i < 16; i := i + 1:
+        seed := (seed * 137 + 220 + i) mod 101
+        l := seed # l
+    end
+    writeList("Initial list: ", l)
+    l := qsort(l)
+    writeList("Sorted list: ", l)
+end

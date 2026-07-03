@@ -3,6 +3,9 @@ package gr.hua.dit.compiler.symbols;
 import java.util.HashMap;
 import java.util.Map;
 
+/**
+ * Represents a level of the lexical scope
+ */
 public class Scope {
     private Map<String, SymbolEntry> locals;
 

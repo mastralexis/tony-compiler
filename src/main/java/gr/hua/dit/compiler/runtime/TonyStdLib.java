@@ -90,9 +90,12 @@ public class TonyStdLib {
         if (destLen + i < trg.length) trg[destLen + i] = '\0';
     }
 
+    /**
+     * Represents a single node in a Tony list
+     */
     public static class TonyListNode {
-        public Object head;
-        public Object tail;
+        public Object head; // the value stored at the head of the current list node
+        public Object tail; // a reference pointing to the rest of the list
         public TonyListNode(Object head, Object tail) {
             this.head = head;
             this.tail = tail;

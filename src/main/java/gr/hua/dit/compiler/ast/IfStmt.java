@@ -11,9 +11,12 @@ import java.util.List;
  */
 public class IfStmt extends Stmt {
 
-    private Expr c;
-    private List<Stmt> thenStmt;
-    private Object elseStmt;
+    private Expr c;             // the boolean being evaluated as the condition
+    private List<Stmt> thenStmt;// the sequence of statements executed if c is true
+    // if IfStmt is if-then.      the elseStmt is null
+    // if IfStmt is if-then-else  the elseStmt is List<Stmt>
+    // if IfStmt is if-then-elsif the elseStmt is IfStmt
+    private Object elseStmt;    // what happens in the false path.
 
     public IfStmt(Expr c, List<Stmt> thenStmt, Object elseStmt) {
         this.c = c;

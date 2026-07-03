@@ -4,9 +4,9 @@ package gr.hua.dit.compiler.runtime;
  * Used as an Activation Record for a function that works with the JVM
  */
 public class TonyFrame {
-    public TonyFrame staticLink; // outer function's activation record
+    public TonyFrame staticLink;    // outer function's activation record
     public int[] intLocals;         // array holding all the locals variables for this function
-    public Object[] refLocals;
+    public Object[] refLocals;      // array holding reference locals
 
     /**
      * constructor

@@ -11,10 +11,14 @@ import java.util.Collections;
 import java.util.Deque;
 import java.util.LinkedList;
 
+/**
+ * For tracking variables, parementers and functions as the compiler
+ * moves up and down the nested lexical scopes of the program
+ */
 public class SymbolTable {
 
-    private Deque<Scope> scopes;
-    private boolean printSymbols = false;
+    private Deque<Scope> scopes;            // queue of lexical scopes
+    private boolean printSymbols = false;   // toggle printing of scopes
 
     public SymbolTable() {
         scopes = new LinkedList<>();
@@ -23,8 +27,16 @@ public class SymbolTable {
     }
 
     public Deque<Scope> getScopes() { return scopes; } // SymbolTablePrinterSymbolTablePrinter
+
+    /**
+     * Gets scope being in the top of the stack without removing it
+     */
     public Scope getScope() { return scopes.peek(); }
-    public void pushScope(Scope s) { scopes.push(s); }
+
+    /**
+     * Pushes an already defined scope attached to the FuncDef to the stack
+     */
+    public void pushScope(Scope s)  { scopes.push(s); }
 
     public boolean isPrintSymbols() { return printSymbols; }
     public void setPrintSymbols(boolean printSymbols) { this.printSymbols = printSymbols; }
@@ -49,12 +61,14 @@ public class SymbolTable {
         // first scope in the list in the most recent
         for (Scope s : scopes) {
             SymbolEntry e = s.lookupEntry(sym);
-            if (e != null)
-                return e;
+            if (e != null) return e;
         }
         return null;
     }
 
+    /**
+     * Insets a new SymbolEntry of kind VARIABLE directly into the current topmost scope
+     */
     public void addVariable(String sym, Type t) throws SemanticException {
         Scope s = scopes.getFirst();
         if (s.lookupEntry(sym) != null) 
@@ -62,10 +76,12 @@ public class SymbolTable {
         s.addEntry(sym, new SymbolEntry(sym, t, EntryKind.VARIABLE));
     }
 
+    /**
+     * Registers a function's type signature in the current scope
+     */
     public void addFunction(String sym, Type t, boolean isDefinition) throws SemanticException {
         Scope s = scopes.getFirst();
         SymbolEntry existing = s.lookupEntry(sym);
-        
         if (existing != null) {
             if (existing.getKind() != EntryKind.FUNCTION) {
                 throw new SemanticException("Symbol (" + sym + ") already declared as a non-function");
@@ -81,12 +97,15 @@ public class SymbolTable {
             }
             return;
         }
-        
         SymbolEntry newEntry = new SymbolEntry(sym, t, EntryKind.FUNCTION);
         newEntry.setDefined(isDefinition);
         s.addEntry(sym, newEntry);
     }
 
+    /**
+     * Inserts a new SymbolEntry of kind PARAMETER into the active scope,
+     * explicitly tracking whether the parameter was declared with the ref keyword
+     */
     public void addParameter(String sym, Type t, boolean isRef) throws SemanticException {
         Scope s = scopes.getFirst();
         if (s.lookupEntry(sym) != null) 
@@ -94,6 +113,9 @@ public class SymbolTable {
         s.addEntry(sym, new SymbolEntry(sym, t, isRef));
     }
 
+    /**
+     * Instantiates a new Scope and pushes it into the scopes
+     */
     public void openScope() {
         scopes.addFirst(new Scope());
     }

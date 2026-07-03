@@ -148,9 +148,9 @@ stmt ::= simple:s                               {: RESULT = s;                  
  * nested completely inside the else block of the previous IfStmt.
  */
 elsif_t ::= T_elsif:ei expr:c T_colon stmt_l:tb elsif_t:eb
-                                                {: RESULT = makeNode(new IfStmt(c, tb, eb), eileft, eiright);   :}
-             | T_else T_colon stmt_l:eb         {: RESULT = eb; :}
-             | /* empty */                      {: RESULT = null; :}
+                                                {: RESULT = makeNode(new IfStmt(c, tb, eb), eileft, eiright);   :} // returns an IfStmt
+             | T_else T_colon stmt_l:eb         {: RESULT = eb; :}                                                 // returns a List<Stmt>
+             | /* empty */                      {: RESULT = null; :}                                               // returns null
              ;
 
 atom ::= T_id:i                                 {: RESULT = makeNode(new IdExpr(i), ileft, iright);             :}

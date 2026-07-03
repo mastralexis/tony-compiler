@@ -37,18 +37,19 @@ public class TypeChecker extends AbstractVisitor<Type> {
      */
     @Override
     public Type visit(FuncDef node) throws Exception {
-        t.pushScope(node.getLocalScope());   // load the scope made by the ScopeChecker
+        t.pushScope(node.getLocalScope());   // pushes the scope from FuncDef node made by the ScopeChecker
 
-        // call accept for any nested function
-        for (ASTNode def : node.getLocalDefs()) {
-            if (def != null) def.accept(this);
-        }
+            // call accept for any nested function
+            for (ASTNode def : node.getLocalDefs()) {
+                if (def != null) def.accept(this);
+            }
 
-        // call accept for the code of the function
-        for (Stmt stmt : node.getStatements()) {
-            if (stmt != null) stmt.accept(this);
-        }
-        t.closeScope(); // remove the scope on exit
+            // call accept for the code of the function
+            for (Stmt stmt : node.getStatements()) {
+                if (stmt != null) stmt.accept(this);
+            }
+
+        t.closeScope(); // pop the scope off the stack on exit
         return null;
     }
 
@@ -70,25 +71,25 @@ public class TypeChecker extends AbstractVisitor<Type> {
 
     // ------------ Binary operation methods -----------------
     // Check if the two operands follow the rules
-    @Override public Type visit(AddNode node) throws Exception { return checkNumericOp(node.getE1(), node.getE2(), node); }
-    @Override public Type visit(SubNode node) throws Exception { return checkNumericOp(node.getE1(), node.getE2(), node); }
+    @Override public Type visit(AddNode node)  throws Exception { return checkNumericOp(node.getE1(), node.getE2(), node); }
+    @Override public Type visit(SubNode node)  throws Exception { return checkNumericOp(node.getE1(), node.getE2(), node); }
     @Override public Type visit(MultNode node) throws Exception { return checkNumericOp(node.getE1(), node.getE2(), node); }
-    @Override public Type visit(DivNode node) throws Exception { return checkNumericOp(node.getE1(), node.getE2(), node); }
-    @Override public Type visit(ModNode node) throws Exception { return checkNumericOp(node.getE1(), node.getE2(), node); }
+    @Override public Type visit(DivNode node)  throws Exception { return checkNumericOp(node.getE1(), node.getE2(), node); }
+    @Override public Type visit(ModNode node)  throws Exception { return checkNumericOp(node.getE1(), node.getE2(), node); }
 
-    @Override public Type visit(EqNode node) throws Exception { return checkRelationalOp(node.getE1(), node.getE2(), node); }
-    @Override public Type visit(NeqNode node) throws Exception { return checkRelationalOp(node.getE1(), node.getE2(), node); }
-    @Override public Type visit(LtNode node) throws Exception { return checkRelationalOp(node.getE1(), node.getE2(), node); }
-    @Override public Type visit(GtNode node) throws Exception { return checkRelationalOp(node.getE1(), node.getE2(), node); }
-    @Override public Type visit(LeNode node) throws Exception { return checkRelationalOp(node.getE1(), node.getE2(), node); }
-    @Override public Type visit(GeNode node) throws Exception { return checkRelationalOp(node.getE1(), node.getE2(), node); }
+    @Override public Type visit(EqNode node)   throws Exception { return checkRelationalOp(node.getE1(), node.getE2(), node); }
+    @Override public Type visit(NeqNode node)  throws Exception { return checkRelationalOp(node.getE1(), node.getE2(), node); }
+    @Override public Type visit(LtNode node)   throws Exception { return checkRelationalOp(node.getE1(), node.getE2(), node); }
+    @Override public Type visit(GtNode node)   throws Exception { return checkRelationalOp(node.getE1(), node.getE2(), node); }
+    @Override public Type visit(LeNode node)   throws Exception { return checkRelationalOp(node.getE1(), node.getE2(), node); }
+    @Override public Type visit(GeNode node)   throws Exception { return checkRelationalOp(node.getE1(), node.getE2(), node); }
 
     @Override public Type visit(AndNode node) throws Exception { return checkLogicalOp(node.getE1(), node.getE2(), node); }
-    @Override public Type visit(OrNode node) throws Exception { return checkLogicalOp(node.getE1(), node.getE2(), node); }
+    @Override public Type visit(OrNode node)  throws Exception { return checkLogicalOp(node.getE1(), node.getE2(), node); }
 
     // ------- Constant Expressions ---------
-    // Assign them there type and return it
-    @Override public Type visit(IntConstExpr node) throws Exception { node.setType(BasicType.Int); return BasicType.Int; }
+    // Assign them there static semantic types and return it
+    @Override public Type visit(IntConstExpr node) throws Exception  { node.setType(BasicType.Int); return BasicType.Int; }
     @Override public Type visit(BoolConstExpr node) throws Exception { node.setType(BasicType.Bool); return BasicType.Bool; }
     @Override public Type visit(CharConstExpr node) throws Exception { node.setType(BasicType.Char); return BasicType.Char; }
 
@@ -122,7 +123,8 @@ public class TypeChecker extends AbstractVisitor<Type> {
     // Evaluate the single child expression and enforce its type
     @Override
     public Type visit(UnaryPlusNode node) throws Exception {
-        Type t = node.getE().accept(this);
+        Type t = node.getE().accept(this); // get type of the constant in the unary expr
+        // if it isnt int throw Exception
         if (!t.equals(BasicType.Int)) throw new TypeException("Unary '+' requires an integer", node);
         node.setType(BasicType.Int);
         return BasicType.Int;
@@ -139,6 +141,7 @@ public class TypeChecker extends AbstractVisitor<Type> {
     @Override
     public Type visit(NotNode node) throws Exception {
         Type t = node.getE().accept(this);
+        // if expression in notnode isnt bool throw Exception
         if (t == null || !t.equals(BasicType.Bool)) {
             throw new TypeException("Operand of (not) must be a boolean", node);
         }
@@ -165,40 +168,48 @@ public class TypeChecker extends AbstractVisitor<Type> {
      */
     @Override
     public Type visit(CallExpr node) throws Exception {
-        SymbolEntry entry = t.lookupRec(node.getId());
-        FuncType fType = (FuncType) entry.getType();
-        
-        List<Type> expectedTypes = fType.getArgs();
-        List<Boolean> expectedRefs = fType.getRefs();
-        List<Expr> providedArgs = node.getArgs();
+        SymbolEntry entry = t.lookupRec(node.getId()); // look up the scopes to find the function
+        FuncType fType = (FuncType) entry.getType();        // extract the type from the function entry (cast to FuncType because SymbolTable return a generic Type)
 
+        List<Type> expectedTypes = fType.getArgs();         // get types of all parameters
+        List<Boolean> expectedRefs = fType.getRefs();       // if the types are references
+        List<Expr> providedArgs = node.getArgs();           // get the actual parameters of the call
+
+        // check if the arguments of the call is the same as the arguments of the function definition
         if (providedArgs.size() != expectedTypes.size()) {
             throw new SemanticException("Function " + node.getId() + " expects " + expectedTypes.size() + " arguments, got " + providedArgs.size(), node);
         }
 
+        // for every argument
         for (int i = 0; i < providedArgs.size(); i++) {
             Expr arg = providedArgs.get(i);
             Type argType = arg.accept(this);
 
+            // check if the type of the parameter is correct with the type of the definition
             if (argType == null || !argType.equals(expectedTypes.get(i))) {
                 throw new TypeException("Type mismatch in argument " + (i + 1) + " of function " + node.getId() + ". Expected " + expectedTypes.get(i) + " but got " + argType, node);
             }
 
+            // if the parameter is passed by reference
             if (expectedRefs.get(i)) {
+                // check if its an L-value and not a constant
                 if (!arg.isLValue()) {
                     throw new SemanticException("Argument " + (i + 1) + " of function " + node.getId() + " is passed by reference and must be an L-Value.", node);
                 }
+                // check if the ref was a string constant
                 if (arg.isStringConstant()) {
                     throw new SemanticException("Argument " + (i + 1) + " of function " + node.getId() + " is passed by ref but refers to a constant string.", node);
                 }
             }
         }
-        
+
+        // set return type to null if its a procedure
         if (!fType.getResult().isPresent()) {
             node.setType(null);
             return null;
         }
 
+        // set type to whatevery it returns
         Type returnType = fType.getResult().get();
         node.setType(returnType);
         return returnType;
@@ -211,9 +222,10 @@ public class TypeChecker extends AbstractVisitor<Type> {
     @Override
     public Type visit(CallStmt node) throws Exception {
         if (node.getCall() != null) {
-            SymbolEntry entry = t.lookupRec(node.getCall().getId());
-            FuncType fType = (FuncType) entry.getType();
-            node.getCall().accept(this);
+            SymbolEntry entry = t.lookupRec(node.getCall().getId()); // get functions id in the symbol table to inspect its signature
+            FuncType fType = (FuncType) entry.getType(); // extract the signature
+            node.getCall().accept(this);              // visit the nested CallExpr to validate its arguments
+            // checks if the CallStmt returns anything
             if (fType.getResult().isPresent()) {
                 throw new SemanticException("Function calls used as standalone statements must not return a value", node);
             }
@@ -230,12 +242,16 @@ public class TypeChecker extends AbstractVisitor<Type> {
      */
     @Override
     public Type visit(AssignStmt node) throws Exception {
-        if (!node.getVar().isLValue()) throw new SemanticException("The expression before ':=' must be a valid L-Value", node);
+        // check if assignment variable isnt an lvalue (for example 5:=x or f(x) := y)
+        if (!node.getVar().isLValue())        throw new SemanticException("The expression before ':=' must be a valid L-Value", node);
+        // check if the "variable" is a string ( for example "hello" := 'H')
         if (node.getVar().isStringConstant()) throw new SemanticException("Cannot assign a value to an element of a constant string", node);
 
+        // evaluatges variable and expression to get there types
         Type varType = node.getVar().accept(this);
         Type eType = node.getE().accept(this);
 
+        // they are not the same type throw an error
         if (varType == null || eType == null || !varType.equals(eType)) {
              throw new TypeException("Variable and expression must be of the same type. Got " + varType + " and " + eType, node);
         }
@@ -250,15 +266,19 @@ public class TypeChecker extends AbstractVisitor<Type> {
      */
     @Override
     public Type visit(ArrayAccessExpr node) throws Exception {
+        // get array and index types
         Type arrayType = node.getArray().accept(this);
         Type indexType = node.getIndex().accept(this);
 
+        // if index isnt an int (array[true]) throw error
         if (!indexType.equals(BasicType.Int)) {
             throw new TypeException("Array index must be an integer", node);
         }
+        // if the code tries to index something like isnt an array (like an int) throw error
         if (!(arrayType instanceof ArrayType)) {
             throw new TypeException("Expected an array type before []", node);
         }
+        // bind the base type into the expr node and return it
         Type resultType = ((ArrayType) arrayType).getBaseType();
         node.setType(resultType);
         return resultType;
@@ -271,10 +291,13 @@ public class TypeChecker extends AbstractVisitor<Type> {
      */
     @Override
     public Type visit(NewExpr node) throws Exception {
+        // get the type of the size and check if it's not an int (new t["something"] throws error)
         Type sizeType = node.getE().accept(this);
         if (!sizeType.equals(BasicType.Int)) {
             throw new TypeException("Array size must be an integer", node);
         }
+
+        // retrieves the base type from the typenode, save it as Type to the NewExpr node and return it
         Type resultType = new ArrayType(node.getT().getType());
         node.setType(resultType);
         return resultType;
@@ -298,11 +321,12 @@ public class TypeChecker extends AbstractVisitor<Type> {
         if (headType == null) {
             throw new SemanticException("Cannot add a void expression to a list.", node);
         }
-        
+
         Type baseTypeOfList = ((ListType) tailType).getBaseType();
         if (baseTypeOfList != null && !headType.equals(baseTypeOfList)) {
             throw new TypeException("Item added to the list must be of the same type as the list's base type", node);
         }
+
         Type resultType = new ListType(headType);
         node.setType(resultType);
         return resultType;
@@ -316,6 +340,7 @@ public class TypeChecker extends AbstractVisitor<Type> {
     public Type visit(NilqNode node) throws Exception {
         Type listType = node.getE().accept(this);
         if (!(listType instanceof ListType)) throw new TypeException("nil? operator requires a list", node);
+
         node.setType(BasicType.Bool);
         return BasicType.Bool;
     }
@@ -329,7 +354,7 @@ public class TypeChecker extends AbstractVisitor<Type> {
     public Type visit(HeadExpr node) throws Exception {
         Type listType = node.getE().accept(this);
         if (!(listType instanceof ListType)) throw new TypeException("head operator requires a list", node);
-        
+
         Type base = ((ListType) listType).getBaseType();
         if (base == null) throw new SemanticException("head operator must not be called on an empty list", node);
         node.setType(base);

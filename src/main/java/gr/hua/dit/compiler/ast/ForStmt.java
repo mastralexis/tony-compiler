@@ -11,7 +11,7 @@ import java.util.List;
  */
 public class ForStmt extends Stmt {
     private List<Stmt> init;
-    private Expr cond;
+    private Expr       cond;
     private List<Stmt> step;
     private List<Stmt> body;
 
@@ -30,7 +30,7 @@ public class ForStmt extends Stmt {
     }
 
     public List<Stmt> getInit() { return init; }
-    public Expr getCond() { return cond; }
+    public Expr getCond()       { return cond; }
     public List<Stmt> getStep() { return step; }
     public List<Stmt> getBody() { return body; }
 

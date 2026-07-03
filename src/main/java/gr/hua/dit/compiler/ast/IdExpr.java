@@ -16,6 +16,9 @@ public class IdExpr extends Expr {
 
     public String getName() { return name; }
 
+    /**
+     * Id expressions are LValues
+     */
     @Override public boolean isLValue() { return true; }
 
     @Override

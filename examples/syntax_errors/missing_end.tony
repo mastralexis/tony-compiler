@@ -1,0 +1,7 @@
+def main():
+  int x
+  x := 5
+  if x > 0:
+    puti(x)
+  % Syntax Error: missing 'end' keyword for the if statement
+end

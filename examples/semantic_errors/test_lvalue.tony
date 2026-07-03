@@ -1,0 +1,8 @@
+def main():
+    def increment(ref int x):
+        x := x + 1
+    end
+    
+    % ERROR: 5 is a raw number (R-Value). You cannot pass it by reference!
+    increment(5) 
+end

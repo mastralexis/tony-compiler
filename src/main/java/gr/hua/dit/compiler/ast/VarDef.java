@@ -8,10 +8,11 @@ import gr.hua.dit.compiler.visitors.Visitor;
 /**
  * Represents a variable definition node in the AST
  * A definition can have one or more variables of the same type
+ * (e.g. int x, y, x)
  */
 public class VarDef extends ASTNode {
-    private TypeNode type;
-    private List<String> varNames;
+    private TypeNode type;          // int, char, bool
+    private List<String> varNames;  // variable names
 
     public VarDef(TypeNode type, List<String> varNames) {
         this.type = type;

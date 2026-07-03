@@ -1,0 +1,7 @@
+def main():
+  int x
+  bool b
+  
+  b := true
+  x := b % Semantic Error: Cannot assign bool to int
+end

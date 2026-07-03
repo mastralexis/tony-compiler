@@ -1,0 +1,35 @@
+def main():
+    int[] arr
+    int i, temp, size
+    
+    size := 4
+    arr := new int[size]
+    
+    % Initialize array
+    arr[0] := 10
+    arr[1] := 20
+    arr[2] := 30
+    arr[3] := 40
+    
+    puts("--- Array Reversal Test ---\n")
+    puts("Original array: ")
+    for i := 0; i < size; i := i + 1:
+        puti(arr[i])
+        puts(" ")
+    end
+    puts("\n")
+    
+    % Reverse the array in memory
+    for i := 0; i < size / 2; i := i + 1:
+        temp := arr[i]
+        arr[i] := arr[size - 1 - i]
+        arr[size - 1 - i] := temp
+    end
+    
+    puts("Reversed array: ")
+    for i := 0; i < size; i := i + 1:
+        puti(arr[i])
+        puts(" ")
+    end
+    puts("\n")
+end

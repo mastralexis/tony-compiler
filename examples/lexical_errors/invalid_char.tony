@@ -1,0 +1,7 @@
+def main():
+  int x
+  x := 5
+  
+  % Lexical Error: The '@' symbol does not exist in the language
+  x := x + @ 
+end

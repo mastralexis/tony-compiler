@@ -4,6 +4,7 @@ import gr.hua.dit.compiler.visitors.Visitor;
 
 /**
  * Represents an array access expression node
+ * a[i]
  */
 public class ArrayAccessExpr extends Expr {
     private Expr array;
@@ -23,6 +24,9 @@ public class ArrayAccessExpr extends Expr {
     public Expr getIndex() { return index; }
     @Override public boolean isLValue() { return true; }
 
+    /**
+     * to check if the array being accessed is a string const
+     */
     @Override
     public boolean isStringConstant() {
         return array != null && array.isStringConstant();
