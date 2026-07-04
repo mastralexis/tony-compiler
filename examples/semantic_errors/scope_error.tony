@@ -4,5 +4,5 @@ def main():
     x := 5
   end
   
-  x := 10 % Semantic Error: x is not declared in this scope (it belongs to p1)
+  x := 10 % Semantic Error: x is not declared in this scope
 end

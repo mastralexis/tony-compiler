@@ -11,7 +11,6 @@ def main():
             lt := nil
             ge := nil
             
-            % 'x' is already declared at the top, so we just use it here
             for temp := tail(l); not nil?(temp); temp := tail(temp):
                 x := head(temp)
                 if x < pivot:
@@ -29,7 +28,6 @@ def main():
         bool more
         more := false
         puts(msg)
-        % Use 'skip' for empty initializer to satisfy grammar requirements
         for skip; not nil?(l); l := tail(l):
             if more: puts(", ") end
             puti(head(l))
